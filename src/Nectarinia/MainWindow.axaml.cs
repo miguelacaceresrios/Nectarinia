@@ -1,0 +1,97 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
+
+namespace Nectarinia;
+
+public partial class MainWindow : Window
+{
+    private readonly Dictionary<uint, AchievementsWindow> _achievementWindows = [];
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        Opened += async (_, _) => await Vm.LoadAsync();
+    }
+
+    private MainViewModel Vm => (MainViewModel)DataContext!;
+
+    private static GameItem? ItemOf(object? source) => (source as Control)?.DataContext as GameItem;
+
+    private async void OnReload(object? sender, RoutedEventArgs e) => await Vm.LoadAsync();
+
+    private async void OnAddAppId(object? sender, RoutedEventArgs e)
+    {
+        if (!await Vm.AddAppIdAsync(AppIdBox.Text ?? "")) return;
+        AppIdBox.Text = "";
+        SettingsView.IsPaneOpen = false;
+    }
+
+    private void OnOpenSettings(object? sender, RoutedEventArgs e)
+    {
+        SettingsView.IsPaneOpen = true;
+        AppIdBox.Focus();
+    }
+
+    private void OnCloseSettings(object? sender, RoutedEventArgs e) => SettingsView.IsPaneOpen = false;
+
+    private void OnAppIdKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) OnAddAppId(sender, e);
+        else if (e.Key == Key.Escape) SettingsView.IsPaneOpen = false;
+    }
+
+    private void OnOpenDataFolder(object? sender, RoutedEventArgs e) => Vm.OpenDataFolder();
+    private async void OnClearCache(object? sender, RoutedEventArgs e) => await Vm.ClearImageCacheAsync();
+
+    private async void OnStartChecked(object? sender, RoutedEventArgs e) => await Vm.StartCheckedAsync();
+    private async void OnStopAll(object? sender, RoutedEventArgs e) => await Vm.StopAllAsync();
+
+    private async void OnToggleIdle(object? sender, RoutedEventArgs e)
+    {
+        if (ItemOf(sender) is { } game) await Vm.ToggleIdleAsync(game);
+    }
+
+    private async void OnRowAchievements(object? sender, RoutedEventArgs e)
+    {
+        if (ItemOf(sender) is { } game) await OpenAchievementsAsync(game);
+    }
+
+    private async void OnListDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Source is Control c && c.FindAncestorOfType<Button>(includeSelf: true) is not null) return;
+        if (ItemOf(e.Source) is { } game) await OpenAchievementsAsync(game);
+    }
+
+    private async Task OpenAchievementsAsync(GameItem game)
+    {
+        if (_achievementWindows.TryGetValue(game.AppId, out var open))
+        {
+            open.Activate();
+            return;
+        }
+
+        WorkerProcess worker;
+        Vm.Status = $"Abriendo logros de {game.Name}…";
+        try { worker = await Vm.OpenAchievementsAsync(game.AppId); }
+        catch (Exception ex)
+        {
+            Vm.Status = $"{game.Name}: {ex.Message}";
+            return;
+        }
+        Vm.Status = "";
+
+        var avm = new AchievementsViewModel(game.Name, game.AppId, worker);
+        var window = new AchievementsWindow { DataContext = avm };
+        _achievementWindows[game.AppId] = window;
+        window.Closed += async (_, _) =>
+        {
+            _achievementWindows.Remove(game.AppId);
+            await Vm.CloseAchievementsAsync(game.AppId);
+        };
+        window.Show(this);
+        _ = avm.LoadArtAsync();
+        await avm.LoadAsync();
+    }
+}

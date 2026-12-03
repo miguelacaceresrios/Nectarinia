@@ -1,0 +1,278 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Nectarinia"
+        x:Class="Nectarinia.MainWindow"
+        x:DataType="local:MainViewModel"
+        Title="Nectarinia"
+        Icon="/Assets/nectarinia.ico"
+        Width="1000" Height="760" MinWidth="720" MinHeight="480"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="44">
+
+  <SplitView x:Name="SettingsView" PanePlacement="Right" DisplayMode="Overlay" OpenPaneLength="380">
+
+    <!-- ===================== Panel de ajustes ===================== -->
+    <SplitView.Pane>
+      <Border BorderBrush="{StaticResource Stroke}" BorderThickness="1,0,0,0">
+        <Grid RowDefinitions="Auto,*,Auto" Margin="0,44,0,0">
+          <Grid Margin="24,4,16,16" ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock Text="Ajustes" FontSize="22" FontWeight="Bold" />
+              <TextBlock Classes="hint" Text="Biblioteca, idle y datos locales." />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="icon ghost" Click="OnCloseSettings" VerticalAlignment="Top"
+                    ToolTip.Tip="Cerrar" AutomationProperties.Name="Cerrar ajustes">
+              <PathIcon Data="{StaticResource IconClose}" />
+            </Button>
+          </Grid>
+
+          <ScrollViewer Grid.Row="1">
+            <StackPanel Margin="24,0,24,16" Spacing="12">
+
+              <Border Classes="section">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="sectionTitle" Text="Añadir un juego" />
+                  <TextBlock Classes="hint"
+                             Text="¿Falta alguno? Escribe su AppID: es el número de la URL de su página en la tienda de Steam." />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBox x:Name="AppIdBox" Watermark="Ej. 105600" KeyDown="OnAppIdKeyDown" />
+                    <Button Grid.Column="1" Classes="play action" MinWidth="0" Margin="8,0,0,0" Click="OnAddAppId"
+                            AutomationProperties.Name="Añadir juego">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{StaticResource IconPlus}" />
+                        <TextBlock Text="Añadir" />
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="section">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="sectionTitle" Text="Biblioteca" />
+                  <TextBlock Classes="hint"
+                             Text="Se carga al abrir la app. Recarga si acabas de comprar o instalar algo." />
+                  <Button Classes="row" Click="OnReload" IsEnabled="{Binding IsNotLoading}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <PathIcon Data="{StaticResource IconRefresh}" />
+                      <TextBlock Text="Recargar biblioteca" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="section">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="sectionTitle" Text="Idle" />
+                  <TextBlock Classes="hint"
+                             Text="Steam suma horas en 32 juegos a la vez como máximo. El idle sigue aunque cierres Nectarinia y se detiene solo si cierras Steam." />
+                  <Button Classes="row stop" Click="OnStopAll" IsEnabled="{Binding HasIdling}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <PathIcon Data="{StaticResource IconStop}" Width="12" Height="12" />
+                      <TextBlock Text="Parar todo el idle" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="section">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="sectionTitle" Text="Datos" />
+                  <TextBlock Classes="hint"
+                             Text="Todo se guarda en tu PC: juegos añadidos, estado del idle e imágenes descargadas." />
+                  <Button Classes="row" Click="OnOpenDataFolder">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <PathIcon Data="{StaticResource IconFolder}" />
+                      <TextBlock Text="Abrir carpeta de datos" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="row" Click="OnClearCache">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <PathIcon Data="{StaticResource IconTrash}" />
+                      <TextBlock Text="Borrar caché de imágenes" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+
+          <TextBlock Grid.Row="2" Classes="faint" FontSize="12" Margin="24,8,24,18" Text="{Binding Version}" />
+        </Grid>
+      </Border>
+    </SplitView.Pane>
+
+    <!-- ===================== Contenido ===================== -->
+    <Panel>
+      <!-- Brillo cálido de fondo -->
+      <Border IsHitTestVisible="False">
+        <Border.Background>
+          <RadialGradientBrush Center="0%,0%" GradientOrigin="0%,0%" Radius="0.9">
+            <GradientStop Offset="0" Color="#2410B981" />
+            <GradientStop Offset="1" Color="#0010B981" />
+          </RadialGradientBrush>
+        </Border.Background>
+      </Border>
+      <Border IsHitTestVisible="False">
+        <Border.Background>
+          <RadialGradientBrush Center="100%,0%" GradientOrigin="100%,0%" Radius="0.75">
+            <GradientStop Offset="0" Color="#1F7C3AED" />
+            <GradientStop Offset="1" Color="#007C3AED" />
+          </RadialGradientBrush>
+        </Border.Background>
+      </Border>
+
+      <Grid RowDefinitions="44,Auto,Auto,*">
+
+        <!-- Barra de título (zona de arrastre) -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="18,0" IsHitTestVisible="False"
+                    VerticalAlignment="Center">
+          <Image Source="/Assets/logo-64.png" Width="20" Height="20" />
+          <TextBlock Text="Nectarinia" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Cabecera: título + resumen + ajustes -->
+        <Grid Grid.Row="1" Margin="28,8,28,10" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="h1" Text="Tu biblioteca" />
+            <WrapPanel>
+              <Border Classes="pill">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <PathIcon Data="{StaticResource IconGamepad}" VerticalAlignment="Center" />
+                  <TextBlock Classes="value" Text="{Binding GameCountText}" />
+                  <TextBlock Text="juegos" />
+                </StackPanel>
+              </Border>
+              <Border Classes="pill">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <PathIcon Data="{StaticResource IconPlay}" VerticalAlignment="Center" />
+                  <TextBlock Classes="value" Text="{Binding IdleCountText}" />
+                  <TextBlock Text="en idle" />
+                </StackPanel>
+              </Border>
+              <Border Classes="pill">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <PathIcon Data="{StaticResource IconClock}" VerticalAlignment="Center" />
+                  <TextBlock Classes="value" Text="{Binding TotalIdleText}" />
+                  <TextBlock Text="farmeado" />
+                </StackPanel>
+              </Border>
+            </WrapPanel>
+          </StackPanel>
+
+          <Button Grid.Column="1" Classes="ghost" VerticalAlignment="Top" Margin="12,2,0,0" Click="OnOpenSettings"
+                  ToolTip.Tip="Añadir juegos, recargar, datos…" AutomationProperties.Name="Ajustes">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource IconSettings}" Width="16" Height="16" />
+              <TextBlock Text="Ajustes" />
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <!-- Búsqueda y filtro -->
+        <Grid Grid.Row="2" Margin="28,4,28,14" ColumnDefinitions="*,Auto">
+          <TextBox Text="{Binding Filter}" Watermark="Buscar por nombre o AppID…" Classes="clearButton">
+            <TextBox.InnerLeftContent>
+              <PathIcon Data="{StaticResource IconSearch}" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+          <Border Grid.Column="1" Classes="segmentHost" Margin="10,0,0,0">
+            <TabStrip Classes="segment" SelectedIndex="{Binding ViewIndex}" Background="Transparent">
+              <TabStripItem Content="Todos" />
+              <TabStripItem Content="{Binding IdleTabText}" />
+            </TabStrip>
+          </Border>
+        </Grid>
+
+        <!-- Lista -->
+        <Panel Grid.Row="3">
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" VerticalAlignment="Top"
+                       Margin="28,0" Height="3" MinHeight="3" />
+
+          <ListBox Classes="cards" ItemsSource="{Binding Visible}" Padding="20,4,20,96"
+                   DoubleTapped="OnListDoubleTapped">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="local:GameItem">
+                <Border Classes="card" Classes.idling="{Binding IsIdling}">
+                  <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                    <CheckBox IsChecked="{Binding IsChecked}" MinWidth="0" Margin="4,0,10,0"
+                              VerticalAlignment="Center" ToolTip.Tip="Marcar para farmear en grupo" />
+
+                    <Border Grid.Column="1" Classes="thumb" Width="160" Height="75">
+                      <Panel>
+                        <PathIcon Data="{StaticResource IconGamepad}" Width="26" Height="26" Opacity="0.25" />
+                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                      </Panel>
+                    </Border>
+
+                    <StackPanel Grid.Column="2" Margin="18,0" VerticalAlignment="Center" Spacing="8">
+                      <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Classes="chip live" IsVisible="{Binding HasStatus}">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource Honey}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding StatusText}" />
+                          </StackPanel>
+                        </Border>
+                        <Border Classes="chip">
+                          <TextBlock Text="{Binding AppIdText}" />
+                        </Border>
+                      </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,6,0">
+                      <Button Classes="icon" Click="OnRowAchievements" ToolTip.Tip="Ver y editar logros"
+                              AutomationProperties.Name="Logros">
+                        <PathIcon Data="{StaticResource IconTrophy}" />
+                      </Button>
+                      <Button Classes="action" Classes.play="{Binding !IsIdling}" Classes.stop="{Binding IsIdling}"
+                              IsEnabled="{Binding IsNotBusy}" Click="OnToggleIdle"
+                              AutomationProperties.Name="{Binding IdleButtonText}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <PathIcon Data="{StaticResource IconPlay}" Width="12" Height="12" IsVisible="{Binding !IsIdling}" />
+                          <PathIcon Data="{StaticResource IconStop}" Width="11" Height="11" IsVisible="{Binding IsIdling}" />
+                          <TextBlock Text="{Binding IdleButtonText}" />
+                        </StackPanel>
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <StackPanel IsVisible="{Binding HasNoResults}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+            <PathIcon Data="{StaticResource IconGamepad}" Width="40" Height="40" Foreground="{StaticResource TextFaint}" />
+            <TextBlock Text="{Binding EmptyText}" Classes="muted" TextAlignment="Center" />
+          </StackPanel>
+
+          <!-- Barra inferior: solo cuando hay un mensaje o algo que hacer -->
+          <Border Classes="floatbar" IsVisible="{Binding ShowBar}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding Status}" Classes="muted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+                <Button Classes="stop" Click="OnStopAll" IsVisible="{Binding HasIdling}"
+                        AutomationProperties.Name="Parar todo">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconStop}" Width="11" Height="11" />
+                    <TextBlock Text="Parar todo" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="play" Click="OnStartChecked" FontWeight="SemiBold" IsVisible="{Binding HasChecked}"
+                        AutomationProperties.Name="Farmear marcados">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconPlay}" Width="12" Height="12" />
+                    <TextBlock Text="{Binding CheckedText}" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Panel>
+      </Grid>
+
+      <!-- Oscurece el contenido mientras el panel de ajustes está abierto -->
+      <Border Background="#99000000" IsHitTestVisible="False" IsVisible="{Binding #SettingsView.IsPaneOpen}" />
+    </Panel>
+  </SplitView>
+</Window>
