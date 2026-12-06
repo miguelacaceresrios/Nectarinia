@@ -1,6 +1,7 @@
-# Genera la version final en .\dist
-#   - Nectarinia.exe        interfaz (requiere el runtime de .NET 9)
+# Genera la version final en .\dist, lista para usar sin instalar nada:
+#   - Nectarinia.exe        interfaz, autocontenida en un solo archivo (lleva dentro el runtime de .NET)
 #   - Nectarinia.Worker.exe idle/logros, nativo (Native AOT), sin dependencias
+#   - libSkiaSharp.dll, libHarfBuzzSharp.dll, av_libglesv2.dll: librerias nativas de dibujo de Avalonia
 # -Version (opcional) fija la version de los ejecutables; la usa el flujo de releases.
 param([string]$Version)
 $ErrorActionPreference = 'Stop'
@@ -19,15 +20,18 @@ if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
 $vsInstaller = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
 if ((Test-Path $vsInstaller) -and ($env:PATH -notlike "*$vsInstaller*")) { $env:PATH = "$vsInstaller;$env:PATH" }
 
-dotnet publish "$root\src\Nectarinia\Nectarinia.csproj" -c Release -o $dist @extra
+# Interfaz: autocontenida y en un solo archivo. Las librerias nativas se quedan al lado del .exe
+# (asi no hay que extraerlas a una carpeta temporal en cada arranque) y sin comprimir el bundle,
+# que arranca mas rapido y gasta menos memoria; el .zip del release ya lo comprime.
+dotnet publish "$root\src\Nectarinia\Nectarinia.csproj" -c Release -o $dist `
+    --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:DebugType=none @extra
 if ($LASTEXITCODE -ne 0) { throw 'Fallo la publicacion de la interfaz.' }
 
-# El worker AOT sobrescribe la version JIT que copio la interfaz.
-dotnet publish "$root\src\Nectarinia.Worker\Nectarinia.Worker.csproj" -c Release -o $dist -p:SelfContained=true @extra
+dotnet publish "$root\src\Nectarinia.Worker\Nectarinia.Worker.csproj" -c Release -o $dist -p:SelfContained=true -p:DebugType=none @extra
 if ($LASTEXITCODE -ne 0) { throw 'Fallo la publicacion del worker (AOT).' }
 
-# Restos de la version JIT del worker que ya no hacen falta.
-'Nectarinia.Worker.dll', 'Nectarinia.Worker.deps.json', 'Nectarinia.Worker.runtimeconfig.json', 'Nectarinia.Worker.pdb' |
-    ForEach-Object { Remove-Item (Join-Path $dist $_) -ErrorAction SilentlyContinue }
+# Simbolos de depuracion que no hacen falta para usar la app.
+Get-ChildItem $dist -Filter *.pdb | Remove-Item
 
 Write-Host "Listo: $dist" -ForegroundColor Green
+Get-ChildItem $dist | ForEach-Object { '  {0,-32} {1,8:N1} MB' -f $_.Name, ($_.Length / 1MB) }

@@ -19,7 +19,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Nectarinia.Core\Nectarinia.Core.csproj" />
-    <!-- Copia el worker junto al ejecutable en desarrollo; para la versión final usa build.ps1 (AOT). -->
-    <ProjectReference Include="..\Nectarinia.Worker\Nectarinia.Worker.csproj" />
+    <!-- Copia el worker junto al ejecutable en desarrollo. Al publicar no hace falta: build.ps1 lo compila
+         aparte con Native AOT (y así no acaba metido dentro del .exe de archivo único). -->
+    <ProjectReference Include="..\Nectarinia.Worker\Nectarinia.Worker.csproj" Condition="'$(_IsPublishing)' != 'true'" />
   </ItemGroup>
 </Project>

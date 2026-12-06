@@ -29,19 +29,22 @@
 
 - Windows 10 u 11 de 64 bits
 - [Steam](https://store.steampowered.com/about/) abierto y con sesión iniciada
-- [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0)
+
+No hace falta instalar nada más: la descarga ya incluye todo lo necesario.
 
 ## Descarga
 
 1. Ve a la [última versión](https://github.com/miguelacaceresrios/Nectarinia/releases/latest) y descarga `Nectarinia-x.y.z-win-x64.zip`.
 2. Descomprímelo en una carpeta, por ejemplo `Documentos\Nectarinia`.
-3. Abre `Nectarinia.exe`. Si Windows te pide el .NET 9 Desktop Runtime, instálalo desde el enlace que te muestra.
+3. Abre `Nectarinia.exe`.
+
+Si Windows SmartScreen muestra "Windows protegió tu PC", pulsa **Más información → Ejecutar de todas formas**. Aparece porque el programa no está firmado digitalmente.
 
 ### Actualizar
 
 Nectarinia te avisa en la barra lateral cuando hay una versión nueva. También puedes buscarla en **Ajustes → Buscar actualizaciones**.
 
-Para instalarla, pulsa **Parar todo**, cierra Nectarinia y sustituye los archivos de la carpeta por los del nuevo `.zip`. Tus datos no se pierden, porque se guardan aparte.
+Para instalarla, pulsa **Parar todo**, cierra Nectarinia, vacía su carpeta y descomprime ahí el nuevo `.zip`. Tus datos no se pierden, porque se guardan aparte, en `%LOCALAPPDATA%\Nectarinia`.
 
 Los cambios de cada versión están en el [registro de cambios](CHANGELOG.md).
 

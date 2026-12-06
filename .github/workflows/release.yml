@@ -38,7 +38,7 @@ jobs:
           $text = Get-Content CHANGELOG.md -Raw
           $m = [regex]::Match($text, "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)")
           $notes = if ($m.Success) { $m.Groups[1].Value.Trim() } else { "Nectarinia $version" }
-          $notes += "`n`n**Descarga:** ``$zip``. Descomprímelo en una carpeta y abre ``Nectarinia.exe``. Necesita el [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0)."
+          $notes += "`n`n**Descarga:** ``$zip``. Descomprímelo en una carpeta y abre ``Nectarinia.exe``. No hace falta instalar nada más."
           Set-Content notes.md $notes -Encoding utf8
 
           "ZIP=$zip" >> $env:GITHUB_ENV

@@ -2,6 +2,11 @@
 
 Todas las versiones de Nectarinia. Descárgalas desde [Releases](https://github.com/miguelacaceresrios/Nectarinia/releases).
 
+## [1.0.1] - 2026-12-06
+
+- **Ya no hace falta instalar .NET**: la descarga es autocontenida. Descomprime y abre `Nectarinia.exe`.
+- Carpeta más limpia: 5 archivos en lugar de 34.
+
 ## [1.0.0] - 2026-12-06
 
 Primera versión estable.
