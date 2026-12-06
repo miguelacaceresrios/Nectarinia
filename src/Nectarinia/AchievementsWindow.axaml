@@ -8,27 +8,33 @@
         Width="1080" Height="800" MinWidth="760" MinHeight="520"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaTitleBarHeightHint="44">
+  <Window.Styles>
+    <!-- Barra lateral compacta para que quepa entera -->
+    <Style Selector="Border.sidebar Button.nav">
+      <Setter Property="Padding" Value="12,7" />
+    </Style>
+  </Window.Styles>
   <Grid ColumnDefinitions="260,*">
 
     <!-- ===== Barra lateral: juego, progreso, filtros y edición ===== -->
     <Border Classes="sidebar">
-      <ScrollViewer>
-        <StackPanel Margin="16,0,16,20" Spacing="2">
-          <Border Height="44" IsHitTestVisible="False" />
+      <ScrollViewer VerticalScrollBarVisibility="Hidden">
+        <StackPanel Margin="16,0,16,16" Spacing="1">
+          <Border Height="40" IsHitTestVisible="False" />
 
           <!-- Juego -->
-          <Border Classes="cover" Width="132" Height="198" HorizontalAlignment="Center" Margin="0,4,0,14">
+          <Border Classes="cover" Width="100" Height="150" HorizontalAlignment="Center" Margin="0,0,0,10">
             <Panel>
               <PathIcon Data="{StaticResource IconGamepad}" Width="28" Height="28" Opacity="0.2" />
               <Image Source="{Binding Cover}" Stretch="UniformToFill" />
             </Panel>
           </Border>
           <TextBlock Text="{Binding GameName}" FontSize="15" FontWeight="SemiBold" TextAlignment="Center"
-                     TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Margin="0,0,0,12" />
+                     TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Margin="0,0,0,10" />
 
           <!-- Progreso -->
-          <Border Classes="section" Padding="14,12" Margin="0,0,0,18">
-            <StackPanel Spacing="8">
+          <Border Classes="section" Padding="14,10" Margin="0,0,0,12">
+            <StackPanel Spacing="6">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Text="{Binding PercentText}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Accent}"
                            FontFamily="Segoe UI Variable Display, Segoe UI, sans-serif" />
@@ -65,7 +71,7 @@
           </Button>
 
           <!-- Orden -->
-          <TextBlock Classes="navHeader" Text="ORDENAR" Margin="12,18,0,6" />
+          <TextBlock Classes="navHeader" Text="ORDENAR" Margin="12,12,0,6" />
           <ComboBox SelectedIndex="{Binding Sort}" HorizontalAlignment="Stretch">
             <ComboBoxItem Content="Orden del juego" />
             <ComboBoxItem Content="Más recientes" />
@@ -74,7 +80,7 @@
           </ComboBox>
 
           <!-- Edición en bloque -->
-          <TextBlock Classes="navHeader" Text="EDITAR LO VISIBLE" Margin="12,18,0,6" />
+          <TextBlock Classes="navHeader" Text="EDITAR LO VISIBLE" Margin="12,12,0,6" />
           <Button Classes="nav" Click="OnAll" IsEnabled="{Binding IsNotBusy}">
             <StackPanel Orientation="Horizontal" Spacing="12">
               <PathIcon Data="{StaticResource IconCheck}" />
