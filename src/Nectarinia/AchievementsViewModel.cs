@@ -19,6 +19,7 @@ public sealed class AchievementItem : ObservableObject
         Description = s.Description.Length > 0 ? s.Description : (s.Hidden ? "Logro oculto" : "");
         IsHidden = s.Hidden;
         IsProtected = s.Protected;
+        UnlockTime = s.Achieved ? s.UnlockTime : 0;
         OriginalAchieved = s.Achieved;
         _isAchieved = s.Achieved;
         UnlockedText = s.Achieved && s.UnlockTime > 0
@@ -30,6 +31,7 @@ public sealed class AchievementItem : ObservableObject
     public string Name { get; }
     public string Description { get; }
     public string UnlockedText { get; }
+    public long UnlockTime { get; }
     public bool HasUnlockedText => UnlockedText.Length > 0;
     public bool IsHidden { get; }
     public bool IsProtected { get; }
@@ -127,6 +129,28 @@ public sealed class AchievementsViewModel(string gameName, uint appId, WorkerPro
         set { if (Set(ref _view, value)) ApplyFilter(); }
     }
 
+    private int _sort; // 0 = orden del juego, 1 = recientes, 2 = nombre, 3 = bloqueados primero
+    public int Sort
+    {
+        get => _sort;
+        set { if (Set(ref _sort, value)) ApplyFilter(); }
+    }
+
+    public bool HasNoResults => !_isBusy && Items.Count == 0;
+    public string EmptyTitle => _all.Count == 0 ? "Este juego no tiene logros"
+        : _filter.Trim().Length > 0 ? "Sin resultados"
+        : _view == 1 ? "¡Todo desbloqueado!" : "Aún no hay logros desbloqueados";
+    public string EmptyHint => _all.Count == 0 ? "O Steam no ha podido cargar su esquema. Prueba a recargar (F5)."
+        : _filter.Trim().Length > 0 ? $"Ningún logro coincide con «{_filter.Trim()}»."
+        : _view == 1 ? "Has conseguido todos los logros de este juego." : "Cuando desbloquees alguno aparecerá aquí.";
+
+    private void RaiseEmpty()
+    {
+        Raise(nameof(HasNoResults));
+        Raise(nameof(EmptyTitle));
+        Raise(nameof(EmptyHint));
+    }
+
     private string _status = "";
     public string Status { get => _status; set => Set(ref _status, value); }
 
@@ -139,6 +163,7 @@ public sealed class AchievementsViewModel(string gameName, uint appId, WorkerPro
             if (!Set(ref _isBusy, value)) return;
             Raise(nameof(IsNotBusy));
             Raise(nameof(CanSave));
+            RaiseEmpty();
         }
     }
     public bool IsNotBusy => !_isBusy;
@@ -163,7 +188,14 @@ public sealed class AchievementsViewModel(string gameName, uint appId, WorkerPro
     {
         var f = _filter.Trim();
         Items.Clear();
-        foreach (var i in _all)
+        IEnumerable<AchievementItem> source = _sort switch
+        {
+            1 => _all.OrderByDescending(i => i.UnlockTime),
+            2 => _all.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase),
+            3 => _all.OrderBy(i => i.OriginalAchieved),
+            _ => _all,
+        };
+        foreach (var i in source)
         {
             if (_view == 1 && i.IsAchieved) continue;
             if (_view == 2 && !i.IsAchieved) continue;
@@ -172,6 +204,7 @@ public sealed class AchievementsViewModel(string gameName, uint appId, WorkerPro
                 && !i.Description.Contains(f, StringComparison.CurrentCultureIgnoreCase)) continue;
             Items.Add(i);
         }
+        RaiseEmpty();
     }
 
     public async Task LoadAsync()

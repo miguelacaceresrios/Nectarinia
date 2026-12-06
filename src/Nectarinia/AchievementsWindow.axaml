@@ -55,7 +55,7 @@
     </Panel>
 
     <!-- Herramientas -->
-    <Grid Grid.Row="1" Margin="28,4,28,14" ColumnDefinitions="*,Auto,Auto">
+    <Grid Grid.Row="1" Margin="28,4,28,14" ColumnDefinitions="*,Auto,Auto,Auto">
       <TextBox x:Name="SearchBox" Text="{Binding Filter}" Watermark="Buscar logro… (Ctrl+F)" Classes="clearButton">
         <TextBox.InnerLeftContent>
           <PathIcon Data="{StaticResource IconSearch}" />
@@ -68,7 +68,14 @@
           <TabStripItem Content="Desbloqueados" />
         </TabStrip>
       </Border>
-      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="10,0,0,0">
+      <ComboBox Grid.Column="2" SelectedIndex="{Binding Sort}" Margin="10,0,0,0" MinWidth="150"
+                VerticalAlignment="Stretch" ToolTip.Tip="Ordenar">
+        <ComboBoxItem Content="Orden del juego" />
+        <ComboBoxItem Content="Más recientes" />
+        <ComboBoxItem Content="Nombre (A-Z)" />
+        <ComboBoxItem Content="Bloqueados primero" />
+      </ComboBox>
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" Margin="10,0,0,0">
         <Button Classes="ghost" Content="Marcar" Click="OnAll" IsEnabled="{Binding IsNotBusy}"
                 ToolTip.Tip="Marca los logros visibles" />
         <Button Classes="ghost" Content="Desmarcar" Click="OnNone" IsEnabled="{Binding IsNotBusy}"
@@ -135,6 +142,16 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
+
+      <StackPanel IsVisible="{Binding HasNoResults}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Spacing="6" Margin="0,0,0,60">
+          <Border Width="96" Height="96" CornerRadius="48" HorizontalAlignment="Center" Margin="0,0,0,10"
+                  Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource Stroke}" BorderThickness="1">
+            <Image Source="/Assets/logo-64.png" Width="52" Height="52" Opacity="0.85" />
+          </Border>
+          <TextBlock Text="{Binding EmptyTitle}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding EmptyHint}" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="340" />
+        </StackPanel>
 
       <!-- Barra flotante -->
       <Border Classes="floatbar">

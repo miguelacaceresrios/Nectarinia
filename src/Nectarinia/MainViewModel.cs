@@ -133,9 +133,12 @@ public sealed class MainViewModel : ObservableObject
     public bool IsNotLoading => !_isLoading;
 
     public bool HasNoResults => !_isLoading && Visible.Count == 0;
-    public string EmptyText => _all.Count == 0
-        ? "No se encontraron juegos.\n¿Está Steam abierto y con sesión iniciada?"
-        : _onlyIdling ? "Ningún juego en idle." : "Sin resultados.";
+    public string EmptyTitle => _all.Count == 0 ? "No hay juegos todavía"
+        : _onlyIdling ? "Nada en idle" : "Sin resultados";
+    public string EmptyHint => _all.Count == 0
+        ? "Abre Steam, inicia sesión y pulsa Recargar (F5)."
+        : _onlyIdling ? "Pulsa Farmear en un juego para empezar a sumar horas."
+        : $"Ningún juego coincide con «{Filter.Trim()}».";
 
     // --- Biblioteca ----------------------------------------------------------------------------
 
@@ -221,7 +224,8 @@ public sealed class MainViewModel : ObservableObject
         Visible.Clear();
         foreach (var g in matches) Visible.Add(g);
         Raise(nameof(HasNoResults));
-        Raise(nameof(EmptyText));
+        Raise(nameof(EmptyTitle));
+        Raise(nameof(EmptyHint));
         RaiseStats();
         RaiseChecked();
     }
