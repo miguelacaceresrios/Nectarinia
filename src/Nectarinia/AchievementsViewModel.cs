@@ -152,7 +152,34 @@ public sealed class AchievementsViewModel(string gameName, uint appId, WorkerPro
     }
 
     private string _status = "";
-    public string Status { get => _status; set => Set(ref _status, value); }
+    public string Status
+    {
+        get => _status;
+        set
+        {
+            _statusTimer?.Stop();
+            if (value.Length > 0) { ToastText = value; (_statusTimer ??= NewStatusTimer()).Start(); }
+            if (Set(ref _status, value)) Raise(nameof(HasStatus));
+        }
+    }
+    public bool HasStatus => _status.Length > 0;
+
+    private string _toastText = "";
+    public string ToastText { get => _toastText; private set => Set(ref _toastText, value); }
+
+    // Los avisos se ocultan solos a los 6 s (salvo mientras se carga o guarda).
+    private DispatcherTimer? _statusTimer;
+    private DispatcherTimer NewStatusTimer()
+    {
+        var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
+        t.Tick += (_, _) =>
+        {
+            if (_isBusy) return;
+            t.Stop();
+            Status = "";
+        };
+        return t;
+    }
 
     private bool _isBusy;
     public bool IsBusy

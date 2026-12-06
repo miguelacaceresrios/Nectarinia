@@ -62,7 +62,7 @@ public sealed class MainViewModel : ObservableObject
         {
             _statusTimer?.Stop();
             if (!Set(ref _status, value)) { if (value.Length > 0) _statusTimer?.Start(); return; }
-            if (value.Length > 0) _statusTimer?.Start();
+            if (value.Length > 0) { _statusTimer?.Start(); ToastText = value; }
             Raise(nameof(HasStatus));
             Raise(nameof(ShowBar));
         }
@@ -70,8 +70,12 @@ public sealed class MainViewModel : ObservableObject
 
     public bool HasStatus => _status.Length > 0;
 
-    /// <summary>La barra inferior solo aparece si hay algo que decir o hacer.</summary>
-    public bool ShowBar => HasStatus || HasChecked || HasIdling;
+    // Último mensaje mostrado: se mantiene mientras el aviso se desvanece.
+    private string _toastText = "";
+    public string ToastText { get => _toastText; private set => Set(ref _toastText, value); }
+
+    /// <summary>La barra inferior solo aparece si hay algo que hacer.</summary>
+    public bool ShowBar => HasChecked || HasIdling;
 
     public int ViewIndex
     {

@@ -153,11 +153,17 @@
           <TextBlock Text="{Binding EmptyHint}" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="340" />
         </StackPanel>
 
+  <Border Classes="toast" Classes.show="{Binding HasStatus}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Ellipse Width="7" Height="7" Fill="{StaticResource Accent}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding ToastText}" />
+          </StackPanel>
+        </Border>
+
       <!-- Barra flotante -->
-      <Border Classes="floatbar">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{Binding Status}" Classes="muted" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" />
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+      <Border Classes="floatbar" HorizontalAlignment="Right" Padding="8">
+        <Grid>
+          <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Classes="ghost" Click="OnRevert" IsEnabled="{Binding CanSave}" ToolTip.Tip="Descartar cambios">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <PathIcon Data="{StaticResource IconUndo}" />

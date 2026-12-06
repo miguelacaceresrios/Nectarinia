@@ -414,6 +414,38 @@
     </Style>
 
     <!-- Barra flotante inferior -->
+    <!-- Aviso flotante: aparece y se va solo -->
+    <Style Selector="Border.toast">
+      <Setter Property="Background" Value="#1A2623" />
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeHover}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="14,8,18,8" />
+      <Setter Property="Margin" Value="24,10" />
+      <Setter Property="MaxWidth" Value="560" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="BoxShadow" Value="0 10 28 0 #80000000" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="RenderTransform" Value="translateY(-10px)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.22" Easing="CubicEaseOut" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.toast.show">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="RenderTransform" Value="translateY(0px)" />
+    </Style>
+    <Style Selector="Border.toast TextBlock">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <Style Selector="Border.floatbar">
       <Setter Property="Background" Value="#131C19" />
       <Setter Property="BorderBrush" Value="{StaticResource StrokeHover}" />

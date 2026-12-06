@@ -259,10 +259,9 @@
           </StackPanel>
 
           <!-- Barra inferior: solo cuando hay un mensaje o algo que hacer -->
-          <Border Classes="floatbar" IsVisible="{Binding ShowBar}">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{Binding Status}" Classes="muted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+          <Border Classes="floatbar" IsVisible="{Binding ShowBar}" HorizontalAlignment="Right" Padding="8">
+            <Grid>
+              <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Classes="stop" Click="OnStopAll" IsVisible="{Binding HasIdling}"
                         AutomationProperties.Name="Parar todo">
                   <StackPanel Orientation="Horizontal" Spacing="8">
@@ -282,6 +281,13 @@
           </Border>
         </Panel>
       </Grid>
+
+      <Border Classes="toast" Margin="24,96,24,0" Classes.show="{Binding HasStatus}">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Ellipse Width="7" Height="7" Fill="{StaticResource Accent}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding ToastText}" />
+              </StackPanel>
+            </Border>
 
       <!-- Oscurece el contenido mientras el panel de ajustes está abierto -->
       <Border Background="#99000000" IsHitTestVisible="False" IsVisible="{Binding #SettingsView.IsPaneOpen}" />
