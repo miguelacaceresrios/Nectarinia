@@ -13,6 +13,8 @@
 
 ![Ventana de logros](docs/logros.png)
 
+![Panel de ajustes](docs/ajustes.png)
+
 ## Qué hace
 
 - **Farmea horas** en hasta 32 juegos a la vez (el máximo que cuenta Steam).
