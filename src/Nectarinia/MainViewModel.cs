@@ -1,4 +1,4 @@
-using Nectarinia.Core;
+﻿using Nectarinia.Core;
 ﻿using System.Collections.ObjectModel;
 using System.Globalization;
 using Avalonia.Threading;
@@ -16,6 +16,27 @@ public sealed class MainViewModel : ObservableObject
     private int _idleCount;
 
     public ObservableCollection<GameItem> Visible { get; } = [];
+
+    // La cuadrícula se pinta como una lista virtual de filas: solo se crean las portadas visibles.
+    public ObservableCollection<GameRow> Rows { get; } = [];
+
+    private int _columns = 5;
+    public int Columns
+    {
+        get => _columns;
+        set
+        {
+            value = Math.Max(1, value);
+            if (Set(ref _columns, value)) RebuildRows();
+        }
+    }
+
+    private void RebuildRows()
+    {
+        Rows.Clear();
+        for (var i = 0; i < Visible.Count; i += _columns)
+            Rows.Add(new GameRow(Visible.Skip(i).Take(_columns).ToList(), _columns));
+    }
 
     public MainViewModel()
     {
@@ -50,6 +71,9 @@ public sealed class MainViewModel : ObservableObject
         {
             if (!Set(ref _onlyIdling, value)) return;
             Raise(nameof(ViewIndex));
+            Raise(nameof(IsAllView));
+            Raise(nameof(IsIdleView));
+            Raise(nameof(ViewTitle));
             ApplyFilter();
         }
     }
@@ -87,6 +111,11 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
+    public bool IsAllView => !_onlyIdling;
+    public bool IsIdleView => _onlyIdling;
+    public string ViewTitle => _onlyIdling ? "En idle" : "Biblioteca";
+    public string IdleNavText => _idleCount.ToString();
+
     public string GameCountText => _all.Count.ToString("N0");
     public string IdleCountText => $"{_idleCount}/{MaxIdle}";
     public string IdleTabText => _idleCount > 0 ? $"En idle · {_idleCount}" : "En idle";
@@ -107,6 +136,7 @@ public sealed class MainViewModel : ObservableObject
         Raise(nameof(GameCountText));
         Raise(nameof(IdleCountText));
         Raise(nameof(IdleTabText));
+        Raise(nameof(IdleNavText));
         Raise(nameof(TotalIdleText));
     }
 
@@ -227,6 +257,7 @@ public sealed class MainViewModel : ObservableObject
 
         Visible.Clear();
         foreach (var g in matches) Visible.Add(g);
+        RebuildRows();
         Raise(nameof(HasNoResults));
         Raise(nameof(EmptyTitle));
         Raise(nameof(EmptyHint));
@@ -397,3 +428,5 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 }
+
+public sealed record GameRow(IReadOnlyList<GameItem> Items, int Columns);

@@ -28,8 +28,22 @@ public sealed class GameItem(uint appId, string name) : ObservableObject
         }
     }
 
+    // Portada vertical; si el juego no tiene, se usa la cabecera apaisada.
     private async Task LoadThumbnailAsync()
     {
+        var cover = await ImageLoader.GetCoverAsync(AppId);
+        if (cover is not null)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                _thumbnail = cover;
+                HasCover = true;
+                Raise(nameof(Thumbnail));
+                Raise(nameof(HasCover));
+                Raise(nameof(HasNoCover));
+            });
+            return;
+        }
         var bmp = await ImageLoader.GetGameHeaderAsync(AppId);
         if (bmp is null) return;
         Dispatcher.UIThread.Post(() =>
@@ -38,6 +52,9 @@ public sealed class GameItem(uint appId, string name) : ObservableObject
             Raise(nameof(Thumbnail));
         });
     }
+
+    public bool HasCover { get; private set; }
+    public bool HasNoCover => !HasCover;
 
     // --- Estado de idle ------------------------------------------------------------------------
     private DateTime? _idleSince;

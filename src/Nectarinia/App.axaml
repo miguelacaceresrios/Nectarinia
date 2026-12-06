@@ -414,6 +414,129 @@
     </Style>
 
     <!-- Barra flotante inferior -->
+    <!-- ===== Barra lateral ===== -->
+    <Style Selector="Border.sidebar">
+      <Setter Property="Background" Value="#0C1311" />
+      <Setter Property="BorderBrush" Value="{StaticResource Stroke}" />
+      <Setter Property="BorderThickness" Value="0,0,1,0" />
+    </Style>
+    <Style Selector="Button.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="12,9" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+    </Style>
+    <Style Selector="Button.nav PathIcon">
+      <Setter Property="Width" Value="15" />
+      <Setter Property="Height" Value="15" />
+      <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+    </Style>
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#0FFFFFFF" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.nav.active /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AccentSoft}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.nav.active PathIcon">
+      <Setter Property="Foreground" Value="{StaticResource Accent}" />
+    </Style>
+    <Style Selector="Button.nav TextBlock.count">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{StaticResource TextFaint}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.navHeader">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="0.8" />
+      <Setter Property="Foreground" Value="{StaticResource TextFaint}" />
+      <Setter Property="Margin" Value="12,0,0,6" />
+    </Style>
+
+    <!-- ===== Portadas de la cuadrícula ===== -->
+    <Style Selector="Border.tile">
+      <Setter Property="Width" Value="156" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,0,18" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.cards Border.tile">
+      <Style.Animations>
+        <Animation Duration="0:0:0.28" Easing="CubicEaseOut" FillMode="Forward">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="TranslateTransform.Y" Value="10" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="TranslateTransform.Y" Value="0" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Border.cover">
+      <Setter Property="Width" Value="156" />
+      <Setter Property="Height" Value="234" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="Background" Value="#131C19" />
+      <Setter Property="BorderBrush" Value="#14FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.tile:pointerover Border.cover">
+      <Setter Property="BorderBrush" Value="{StaticResource AccentStroke}" />
+      <Setter Property="RenderTransform" Value="translateY(-3px)" />
+    </Style>
+    <Style Selector="Border.tile.idling Border.cover">
+      <Setter Property="BorderBrush" Value="{StaticResource Pink}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <!-- Acciones y casilla: aparecen al pasar el ratón -->
+    <Style Selector="Border.tile Panel.hover">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.tile:pointerover Panel.hover">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="CheckBox.pick">
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="Border.tile:pointerover CheckBox.pick, CheckBox.pick:checked">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.round">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.round.glass">
+      <Setter Property="Background" Value="#B30A0F0D" />
+    </Style>
+    <Style Selector="Button.round.glass:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#E60A0F0D" />
+    </Style>
+    <Style Selector="Button.round.stop">
+      <Setter Property="Background" Value="#E60A0F0D" />
+    </Style>
+
     <!-- Aviso flotante: aparece y se va solo -->
     <Style Selector="Border.toast">
       <Setter Property="Background" Value="#1A2623" />

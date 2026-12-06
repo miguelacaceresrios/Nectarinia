@@ -43,6 +43,14 @@ public static class ImageLoader
             $"https://cdn.cloudflare.steamstatic.com/steam/apps/{appId}/header.jpg",
             decodeWidth: 336));
 
+    /// <summary>Portada vertical de la biblioteca de Steam (600x900).</summary>
+    public static Task<Bitmap?> GetCoverAsync(uint appId) =>
+        Pending.GetOrAdd($"c{appId}", _ => LoadAsync(
+            () => FindLocal(appId, "library_600x900.jpg") ?? FindLegacyCover(appId),
+            Path.Combine(CacheDir, $"c{appId}.jpg"),
+            $"https://cdn.cloudflare.steamstatic.com/steam/apps/{appId}/library_600x900.jpg",
+            decodeWidth: 300));
+
     /// <summary>Imagen panorámica de la biblioteca de Steam (para la cabecera de logros).</summary>
     public static Task<Bitmap?> GetHeroAsync(uint appId) =>
         Pending.GetOrAdd($"hero{appId}", _ => LoadAsync(
@@ -84,6 +92,13 @@ public static class ImageLoader
             if (nested is not null) return nested;
         }
         return null;
+    }
+
+    private static string? FindLegacyCover(uint appId)
+    {
+        if (SteamLibraryCache is null) return null;
+        var legacy = Path.Combine(SteamLibraryCache, $"{appId}_library_600x900.jpg");
+        return File.Exists(legacy) ? legacy : null;
     }
 
     private static string? FindLegacyHeader(uint appId)

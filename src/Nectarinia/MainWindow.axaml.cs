@@ -57,6 +57,16 @@ public partial class MainWindow : Window
         AppIdBox.Focus();
     }
 
+    private void OnNavAll(object? sender, RoutedEventArgs e) => Vm.ViewIndex = 0;
+    private void OnNavIdle(object? sender, RoutedEventArgs e) => Vm.ViewIndex = 1;
+
+    // Cada portada ocupa unos 176 px; las columnas se ajustan al ancho disponible.
+    private void OnGridSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        const double cell = 176, padding = 40 + 16; // márgenes de la lista y la barra de scroll
+        Vm.Columns = (int)Math.Max(1, (e.NewSize.Width - padding) / cell);
+    }
+
     private void OnCloseSettings(object? sender, RoutedEventArgs e) => SettingsView.IsPaneOpen = false;
 
     private void OnAppIdKeyDown(object? sender, KeyEventArgs e)
