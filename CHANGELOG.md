@@ -2,7 +2,7 @@
 
 Todas las versiones de Nectarinia. Descárgalas desde [Releases](https://github.com/miguelacaceresrios/Nectarinia/releases).
 
-## [Sin publicar]
+## [1.1.0] - 2026-12-06
 
 - **Idle con tiempo**: pulsa el reloj de una portada y elige cuántas horas farmear. El juego se para solo al terminar, aunque Nectarinia esté cerrada, y la portada muestra el tiempo que queda.
 - **La biblioteca muestra primero lo que te importa**: lo jugado en las últimas 2 semanas y después lo más jugado. Se puede cambiar a "Más jugados", "Jugados recientemente" o "Nombre (A-Z)".
