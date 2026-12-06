@@ -4,26 +4,26 @@
              RequestedThemeVariant="Dark">
 
   <Application.Resources>
-    <!-- Paleta inspirada en los suimangas (Nectarinia): verde malaquita iridiscente,
-         reflejos violeta, mechones amarillos del pecho y el escarlata de N. johnstoni -->
-    <SolidColorBrush x:Key="Bg" Color="#07110E" />
-    <SolidColorBrush x:Key="Surface" Color="#0D1915" />
-    <SolidColorBrush x:Key="SurfaceHover" Color="#12221D" />
-    <SolidColorBrush x:Key="SurfaceRaised" Color="#172A24" />
-    <SolidColorBrush x:Key="Stroke" Color="#1A2B25" />
-    <SolidColorBrush x:Key="StrokeHover" Color="#284139" />
-    <SolidColorBrush x:Key="TextMuted" Color="#9AB0A7" />
-    <SolidColorBrush x:Key="TextFaint" Color="#667D74" />
-    <SolidColorBrush x:Key="OnHoney" Color="#161204" />
-    <SolidColorBrush x:Key="Honey" Color="#FACC15" />
-    <SolidColorBrush x:Key="HoneyHover" Color="#FDE047" />
-    <SolidColorBrush x:Key="HoneyPressed" Color="#EAB308" />
-    <SolidColorBrush x:Key="HoneySoft" Color="#1AFACC15" />
-    <SolidColorBrush x:Key="HoneyStroke" Color="#80FACC15" />
-    <SolidColorBrush x:Key="Violet" Color="#C4B5FD" />
-    <SolidColorBrush x:Key="VioletSoft" Color="#2A8B5CF6" />
-    <SolidColorBrush x:Key="VioletStroke" Color="#998B5CF6" />
-    <SolidColorBrush x:Key="Danger" Color="#FB7185" />
+    <!-- Paleta inspirada en el suimanga malaquita (Nectarinia famosa) sobre una protea:
+         verde iridiscente como color principal y rosa protea para lo que está "vivo" -->
+    <SolidColorBrush x:Key="Bg" Color="#0A0F0D" />
+    <SolidColorBrush x:Key="Surface" Color="#101715" />
+    <SolidColorBrush x:Key="SurfaceHover" Color="#151F1C" />
+    <SolidColorBrush x:Key="SurfaceRaised" Color="#1A2623" />
+    <SolidColorBrush x:Key="Stroke" Color="#1B2522" />
+    <SolidColorBrush x:Key="StrokeHover" Color="#2A3733" />
+    <SolidColorBrush x:Key="TextMuted" Color="#95A39E" />
+    <SolidColorBrush x:Key="TextFaint" Color="#62706B" />
+    <SolidColorBrush x:Key="OnAccent" Color="#03231A" />
+    <SolidColorBrush x:Key="Accent" Color="#34D399" />
+    <SolidColorBrush x:Key="AccentHover" Color="#6EE7B7" />
+    <SolidColorBrush x:Key="AccentPressed" Color="#10B981" />
+    <SolidColorBrush x:Key="AccentSoft" Color="#1A34D399" />
+    <SolidColorBrush x:Key="AccentStroke" Color="#8034D399" />
+    <SolidColorBrush x:Key="Pink" Color="#F9A8D4" />
+    <SolidColorBrush x:Key="PinkSoft" Color="#1FF9A8D4" />
+    <SolidColorBrush x:Key="PinkStroke" Color="#80F9A8D4" />
+    <SolidColorBrush x:Key="Danger" Color="#F87171" />
 
     <!-- Iconos (Material, 24x24) -->
     <StreamGeometry x:Key="IconSearch">M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z</StreamGeometry>
@@ -89,10 +89,10 @@
       <Setter Property="BorderBrush" Value="{StaticResource StrokeHover}" />
     </Style>
     <Style Selector="Border.card.idling">
-      <Setter Property="BorderBrush" Value="{StaticResource HoneyStroke}" />
+      <Setter Property="BorderBrush" Value="{StaticResource PinkStroke}" />
     </Style>
     <Style Selector="Border.card.changed">
-      <Setter Property="BorderBrush" Value="{StaticResource VioletStroke}" />
+      <Setter Property="BorderBrush" Value="{StaticResource PinkStroke}" />
     </Style>
 
     <Style Selector="Border.stat">
@@ -107,18 +107,18 @@
       <Setter Property="Width" Value="34" />
       <Setter Property="Height" Value="34" />
       <Setter Property="CornerRadius" Value="10" />
-      <Setter Property="Background" Value="{StaticResource HoneySoft}" />
+      <Setter Property="Background" Value="{StaticResource AccentSoft}" />
     </Style>
     <Style Selector="Border.statIcon > PathIcon">
       <Setter Property="Width" Value="16" />
       <Setter Property="Height" Value="16" />
-      <Setter Property="Foreground" Value="{StaticResource Honey}" />
+      <Setter Property="Foreground" Value="{StaticResource Accent}" />
     </Style>
 
     <Style Selector="Border.thumb">
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="ClipToBounds" Value="True" />
-      <Setter Property="Background" Value="#10201B" />
+      <Setter Property="Background" Value="#131C19" />
     </Style>
 
     <!-- Chips -->
@@ -138,20 +138,20 @@
       <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
     </Style>
     <Style Selector="Border.chip.live">
-      <Setter Property="Background" Value="{StaticResource HoneySoft}" />
+      <Setter Property="Background" Value="{StaticResource PinkSoft}" />
     </Style>
     <Style Selector="Border.chip.live TextBlock">
-      <Setter Property="Foreground" Value="{StaticResource Honey}" />
+      <Setter Property="Foreground" Value="{StaticResource Pink}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Border.chip.live PathIcon">
-      <Setter Property="Foreground" Value="{StaticResource Honey}" />
+      <Setter Property="Foreground" Value="{StaticResource Pink}" />
     </Style>
     <Style Selector="Border.chip.pending">
-      <Setter Property="Background" Value="{StaticResource VioletSoft}" />
+      <Setter Property="Background" Value="{StaticResource PinkSoft}" />
     </Style>
     <Style Selector="Border.chip.pending TextBlock">
-      <Setter Property="Foreground" Value="{StaticResource Violet}" />
+      <Setter Property="Foreground" Value="{StaticResource Pink}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
@@ -160,7 +160,7 @@
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="12,7" />
       <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#E6EEEA" />
+      <Setter Property="Foreground" Value="#E7EEEB" />
     </Style>
     <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="#0FFFFFFF" />
@@ -209,20 +209,20 @@
 
     <!-- Principal: amarillo liso -->
     <Style Selector="Button.play /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource Honey}" />
-      <Setter Property="Foreground" Value="{StaticResource OnHoney}" />
+      <Setter Property="Background" Value="{StaticResource Accent}" />
+      <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
     </Style>
     <Style Selector="Button.play:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource HoneyHover}" />
-      <Setter Property="Foreground" Value="{StaticResource OnHoney}" />
+      <Setter Property="Background" Value="{StaticResource AccentHover}" />
+      <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
     </Style>
     <Style Selector="Button.play:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource HoneyPressed}" />
-      <Setter Property="Foreground" Value="{StaticResource OnHoney}" />
+      <Setter Property="Background" Value="{StaticResource AccentPressed}" />
+      <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
     </Style>
     <Style Selector="Button.play:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource HoneySoft}" />
-      <Setter Property="Foreground" Value="#80FACC15" />
+      <Setter Property="Background" Value="{StaticResource AccentSoft}" />
+      <Setter Property="Foreground" Value="#8034D399" />
     </Style>
 
     <!-- Parar: solo texto escarlata -->
@@ -231,22 +231,22 @@
       <Setter Property="Foreground" Value="{StaticResource Danger}" />
     </Style>
     <Style Selector="Button.stop:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#1FFB7185" />
-      <Setter Property="Foreground" Value="#FDA4AF" />
+      <Setter Property="Background" Value="#1FF87171" />
+      <Setter Property="Foreground" Value="#FCA5A5" />
     </Style>
     <Style Selector="Button.stop:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#33FB7185" />
+      <Setter Property="Background" Value="#33F87171" />
     </Style>
     <Style Selector="Button.stop:disabled /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="#55FB7185" />
+      <Setter Property="Foreground" Value="#55F87171" />
     </Style>
 
     <Style Selector="Button.stop PathIcon">
       <Setter Property="Foreground" Value="{StaticResource Danger}" />
     </Style>
     <Style Selector="Button.stop:disabled PathIcon">
-      <Setter Property="Foreground" Value="#55FB7185" />
+      <Setter Property="Foreground" Value="#55F87171" />
     </Style>
 
     <Style Selector="Button.ghost /template/ ContentPresenter#PART_ContentPresenter">
@@ -266,6 +266,8 @@
 
     <!-- Campos de texto -->
     <Style Selector="TextBox">
+      <Setter Property="BorderBrush" Value="{StaticResource Stroke}" />
+      <Setter Property="Background" Value="{StaticResource Surface}" />
       <Setter Property="CornerRadius" Value="12" />
       <Setter Property="MinHeight" Value="40" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -279,9 +281,9 @@
       <Setter Property="Background" Value="{StaticResource SurfaceHover}" />
       <Setter Property="BorderBrush" Value="{StaticResource StrokeHover}" />
     </Style>
-    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement, TextBox:focus-within /template/ Border#PART_BorderElement">
       <Setter Property="Background" Value="{StaticResource SurfaceHover}" />
-      <Setter Property="BorderBrush" Value="{StaticResource HoneyStroke}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentStroke}" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="TextBox PathIcon">
@@ -355,7 +357,7 @@
 
     <!-- Barra flotante inferior -->
     <Style Selector="Border.floatbar">
-      <Setter Property="Background" Value="#10201B" />
+      <Setter Property="Background" Value="#131C19" />
       <Setter Property="BorderBrush" Value="{StaticResource StrokeHover}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="16" />
@@ -382,7 +384,7 @@
     <Style Selector="Border.pill PathIcon">
       <Setter Property="Width" Value="13" />
       <Setter Property="Height" Value="13" />
-      <Setter Property="Foreground" Value="{StaticResource Honey}" />
+      <Setter Property="Foreground" Value="{StaticResource Accent}" />
     </Style>
     <Style Selector="Border.pill TextBlock">
       <Setter Property="FontSize" Value="13" />

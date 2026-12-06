@@ -1,60 +1,54 @@
-# Genera el logo de Nectarinia (gota de nectar sobre degradado malaquita -> violeta, gota amarilla (suimanga))
-# Salida: src\Nectarinia\Assets\nectarinia.ico (16-256 px) y logo-64.png
-Add-Type -AssemblyName System.Drawing
+# Genera el logo de Nectarinia: silueta de suimanga (Nectarinia famosa) sobre verde malaquita,
+# con una gota de nectar rosa (protea).
+# Salida: src\Nectarinia\Assets\nectarinia.ico (16-256 px), src\Nectarinia\Assets\logo-64.png y docs\logo.png
+Add-Type -AssemblyName PresentationCore, WindowsBase
 $ErrorActionPreference = 'Stop'
-$assets = Join-Path $PSScriptRoot '..\src\Nectarinia\Assets'
-New-Item -ItemType Directory -Force $assets | Out-Null
+$root = Join-Path $PSScriptRoot '..'
+$assets = Join-Path $root 'src\Nectarinia\Assets'
+$docs = Join-Path $root 'docs'
+New-Item -ItemType Directory -Force $assets, $docs | Out-Null
 
-function New-Logo([int]$size) {
-    $bmp = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-    $g = [System.Drawing.Graphics]::FromImage($bmp)
-    $g.SmoothingMode = 'AntiAlias'
-    $g.InterpolationMode = 'HighQualityBicubic'
-    $g.Clear([System.Drawing.Color]::Transparent)
+# Geometria en una cuadricula de 256x256
+$bird = 'M164,81 C188,72 210,76 224,92 C208,82 188,82 171,92 C176,122 164,150 140,166 C122,178 104,180 90,176 L30,212 L89,165 C84,136 106,116 118,100 C124,78 150,66 164,81 Z'
+$wing = 'M122,106 C140,112 148,138 134,158 C122,172 106,174 92,170 C98,148 106,124 122,106 Z'
+$drop = 'M228,106 C232,113 234,117 234,120 A6,6 0 0 1 222,120 C222,117 224,113 228,106 Z'
+
+function New-Color([string]$hex) { [System.Windows.Media.ColorConverter]::ConvertFromString($hex) }
+function New-Brush([string]$hex) { New-Object System.Windows.Media.SolidColorBrush (New-Color $hex) }
+
+function New-LogoPng([int]$size) {
+    $dv = New-Object System.Windows.Media.DrawingVisual
+    $dc = $dv.RenderOpen()
     $s = $size / 256.0
-    $g.ScaleTransform($s, $s)
+    $dc.PushTransform((New-Object System.Windows.Media.ScaleTransform $s, $s))
 
-    # Cuadrado redondeado con degradado
-    $r = 56; $rect = New-Object System.Drawing.RectangleF 8, 8, 240, 240
-    $bg = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $bg.AddArc($rect.X, $rect.Y, $r, $r, 180, 90)
-    $bg.AddArc($rect.Right - $r, $rect.Y, $r, $r, 270, 90)
-    $bg.AddArc($rect.Right - $r, $rect.Bottom - $r, $r, $r, 0, 90)
-    $bg.AddArc($rect.X, $rect.Bottom - $r, $r, $r, 90, 90)
-    $bg.CloseFigure()
-    $grad = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, ([System.Drawing.Color]::FromArgb(255, 14, 159, 110)), ([System.Drawing.Color]::FromArgb(255, 109, 40, 217)), 45.0
-    $g.FillPath($grad, $bg)
+    $tile = New-Object System.Windows.Media.LinearGradientBrush
+    $tile.StartPoint = '0,0'; $tile.EndPoint = '1,1'
+    $tile.GradientStops.Add((New-Object System.Windows.Media.GradientStop (New-Color '#2EE6A6'), 0))
+    $tile.GradientStops.Add((New-Object System.Windows.Media.GradientStop (New-Color '#0B9E78'), 0.55))
+    $tile.GradientStops.Add((New-Object System.Windows.Media.GradientStop (New-Color '#0C5E6E'), 1))
+    $dc.DrawRoundedRectangle($tile, $null, (New-Object System.Windows.Rect 8, 8, 240, 240), 56, 56)
 
-    # Brillo superior sutil
-    $shine = New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.RectangleF 8, 8, 240, 130), ([System.Drawing.Color]::FromArgb(60, 255, 255, 255)), ([System.Drawing.Color]::FromArgb(0, 255, 255, 255)), 90.0
-    $g.FillPath($shine, $bg)
+    $dc.DrawGeometry([System.Windows.Media.Brushes]::White, $null, [System.Windows.Media.Geometry]::Parse($bird))
+    $dc.DrawGeometry((New-Brush '#460B7E68'), $null, [System.Windows.Media.Geometry]::Parse($wing))
+    $dc.DrawEllipse((New-Brush '#0B6E5E'), $null, (New-Object System.Windows.Point 151, 84), 5, 5)
+    if ($size -ge 32) { $dc.DrawGeometry((New-Brush '#F9A8D4'), $null, [System.Windows.Media.Geometry]::Parse($drop)) }
 
-    # Gota de nectar
-    $drop = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $drop.AddBezier(128, 46, 150, 84, 188, 112, 188, 150)
-    $drop.AddArc(68, 90, 120, 120, 0, 180)
-    $drop.AddBezier(68, 150, 68, 112, 106, 84, 128, 46)
-    $drop.CloseFigure()
-    $g.FillPath((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 250, 204, 21))), $drop)
-
-    # Reflejo dentro de la gota
-    $hl = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(140, 255, 255, 255))
-    $g.FillEllipse($hl, 92, 128, 26, 40)
-
-    $g.Dispose()
-    return $bmp
+    $dc.Pop(); $dc.Close()
+    $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap $size, $size, 96, 96, ([System.Windows.Media.PixelFormats]::Pbgra32)
+    $rtb.Render($dv)
+    $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder
+    $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($rtb))
+    $ms = New-Object System.IO.MemoryStream
+    $enc.Save($ms)
+    return , $ms.ToArray()
 }
 
 $sizes = 256, 64, 48, 32, 24, 16
 $pngs = @()
-foreach ($sz in $sizes) {
-    $bmp = New-Logo $sz
-    $ms = New-Object System.IO.MemoryStream
-    $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
-    if ($sz -eq 64) { $bmp.Save((Join-Path $assets 'logo-64.png'), [System.Drawing.Imaging.ImageFormat]::Png) }
-    $bmp.Dispose()
-    $pngs += , $ms.ToArray()
-}
+foreach ($sz in $sizes) { $pngs += , (New-LogoPng $sz) }
+[System.IO.File]::WriteAllBytes((Join-Path $assets 'logo-64.png'), $pngs[1])
+[System.IO.File]::WriteAllBytes((Join-Path $docs 'logo.png'), $pngs[0])
 
 # ICO con entradas PNG
 $out = New-Object System.IO.MemoryStream
@@ -71,4 +65,4 @@ for ($i = 0; $i -lt $sizes.Count; $i++) {
 foreach ($p in $pngs) { $w.Write($p) }
 $w.Flush()
 [System.IO.File]::WriteAllBytes((Join-Path $assets 'nectarinia.ico'), $out.ToArray())
-Write-Host "Iconos generados en $assets"
+Write-Host "Logo generado en $assets y $docs"

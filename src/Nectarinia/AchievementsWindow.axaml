@@ -16,17 +16,17 @@
       <Border>
         <Border.Background>
           <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-            <GradientStop Offset="0" Color="#6607110E" />
-            <GradientStop Offset="0.55" Color="#9907110E" />
-            <GradientStop Offset="1" Color="#FF07110E" />
+            <GradientStop Offset="0" Color="#660A0F0D" />
+            <GradientStop Offset="0.55" Color="#990A0F0D" />
+            <GradientStop Offset="1" Color="#FF0A0F0D" />
           </LinearGradientBrush>
         </Border.Background>
       </Border>
       <Border>
         <Border.Background>
           <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-            <GradientStop Offset="0" Color="#CC07110E" />
-            <GradientStop Offset="0.6" Color="#0007110E" />
+            <GradientStop Offset="0" Color="#CC0A0F0D" />
+            <GradientStop Offset="0.6" Color="#000A0F0D" />
           </LinearGradientBrush>
         </Border.Background>
       </Border>

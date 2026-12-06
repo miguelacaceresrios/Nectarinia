@@ -108,16 +108,16 @@
       <Border IsHitTestVisible="False">
         <Border.Background>
           <RadialGradientBrush Center="0%,0%" GradientOrigin="0%,0%" Radius="0.9">
-            <GradientStop Offset="0" Color="#2410B981" />
-            <GradientStop Offset="1" Color="#0010B981" />
+            <GradientStop Offset="0" Color="#1F34D399" />
+            <GradientStop Offset="1" Color="#0034D399" />
           </RadialGradientBrush>
         </Border.Background>
       </Border>
       <Border IsHitTestVisible="False">
         <Border.Background>
           <RadialGradientBrush Center="100%,0%" GradientOrigin="100%,0%" Radius="0.75">
-            <GradientStop Offset="0" Color="#1F7C3AED" />
-            <GradientStop Offset="1" Color="#007C3AED" />
+            <GradientStop Offset="0" Color="#12F9A8D4" />
+            <GradientStop Offset="1" Color="#00F9A8D4" />
           </RadialGradientBrush>
         </Border.Background>
       </Border>
@@ -210,7 +210,7 @@
                       <StackPanel Orientation="Horizontal" Spacing="8">
                         <Border Classes="chip live" IsVisible="{Binding HasStatus}">
                           <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Ellipse Width="7" Height="7" Fill="{StaticResource Honey}" VerticalAlignment="Center" />
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource Pink}" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding StatusText}" />
                           </StackPanel>
                         </Border>
