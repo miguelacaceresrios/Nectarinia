@@ -147,6 +147,37 @@
     <Style Selector="Border.chip.live PathIcon">
       <Setter Property="Foreground" Value="{StaticResource Pink}" />
     </Style>
+    <Style Selector="Border.chip.done">
+      <Setter Property="Background" Value="{StaticResource AccentSoft}" />
+    </Style>
+    <Style Selector="Border.chip.done TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Accent}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.chip.done PathIcon">
+      <Setter Property="Foreground" Value="{StaticResource Accent}" />
+    </Style>
+
+    <!-- Logros desbloqueados: aro esmeralda en el icono -->
+    <Style Selector="Border.thumb.ring">
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="#3334D399" />
+    </Style>
+    <Style Selector="Border.thumb.ring.unlocked">
+      <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+    </Style>
+
+    <!-- Barra de progreso de la cabecera de logros -->
+    <Style Selector="ProgressBar.hero">
+      <Setter Property="Background" Value="#26FFFFFF" />
+      <Setter Property="Foreground">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+          <GradientStop Offset="0" Color="#34D399" />
+          <GradientStop Offset="1" Color="#6EE7B7" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+
     <Style Selector="Border.chip.pending">
       <Setter Property="Background" Value="{StaticResource PinkSoft}" />
     </Style>

@@ -31,21 +31,26 @@
         </Border.Background>
       </Border>
 
-      <StackPanel Orientation="Horizontal" Spacing="10" Margin="18,12" VerticalAlignment="Top">
+      <StackPanel Orientation="Horizontal" Spacing="10" Margin="16,12" VerticalAlignment="Top">
         <Image Source="/Assets/logo-64.png" Width="20" Height="20" />
-        <TextBlock Text="Logros" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+        <TextBlock Text="Nectarinia" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+        <TextBlock Text="/" Classes="faint" FontSize="13" VerticalAlignment="Center" />
+        <TextBlock Text="Logros" Classes="muted" FontSize="13" VerticalAlignment="Center" />
       </StackPanel>
 
       <StackPanel VerticalAlignment="Bottom" Margin="28,0,28,18" Spacing="14">
         <Image Source="{Binding Logo}" IsVisible="{Binding HasLogo}" MaxHeight="84" MaxWidth="340"
                HorizontalAlignment="Left" Stretch="Uniform" />
         <TextBlock Classes="h1" Text="{Binding GameName}" IsVisible="{Binding HasNoLogo}" TextTrimming="CharacterEllipsis" />
-        <Grid ColumnDefinitions="Auto,Auto,Auto" HorizontalAlignment="Left">
-          <ProgressBar Value="{Binding UnlockedCount}" Maximum="{Binding TotalCount}" Width="280" Height="8"
-                       MinHeight="8" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="1" Text="{Binding PercentText}" FontWeight="Bold" Margin="14,0,0,0" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="2" Text="{Binding ProgressText}" Classes="muted" Margin="10,0,0,0" VerticalAlignment="Center" />
-        </Grid>
+        <StackPanel Spacing="8" HorizontalAlignment="Left">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="{Binding PercentText}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Accent}"
+                       FontFamily="Segoe UI Variable Display, Segoe UI, sans-serif" VerticalAlignment="Bottom" />
+            <TextBlock Text="{Binding ProgressText}" Classes="muted" Margin="0,0,0,5" VerticalAlignment="Bottom" />
+          </StackPanel>
+          <ProgressBar Classes="hero" Value="{Binding UnlockedCount}" Maximum="{Binding TotalCount}" Width="320"
+                       Height="6" MinHeight="6" CornerRadius="3" />
+        </StackPanel>
       </StackPanel>
     </Panel>
 
@@ -74,6 +79,14 @@
 
     <!-- Lista -->
     <Panel Grid.Row="2">
+      <Border IsHitTestVisible="False" Opacity="0.9">
+        <Border.Background>
+          <RadialGradientBrush Center="100%,100%" GradientOrigin="100%,100%" RadiusX="60%" RadiusY="60%">
+            <GradientStop Offset="0" Color="#10F9A8D4" />
+            <GradientStop Offset="1" Color="#00F9A8D4" />
+          </RadialGradientBrush>
+        </Border.Background>
+      </Border>
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" VerticalAlignment="Top"
                    Margin="28,0" Height="3" MinHeight="3" />
 
@@ -82,7 +95,7 @@
           <DataTemplate x:DataType="local:AchievementItem">
             <Border Classes="card" Classes.changed="{Binding IsChanged}" Padding="12">
               <Grid ColumnDefinitions="Auto,*,Auto">
-                <Border Classes="thumb" Width="56" Height="56" VerticalAlignment="Center" Opacity="{Binding IconOpacity}">
+                <Border Classes="thumb ring" Classes.unlocked="{Binding IsAchieved}" Width="56" Height="56" VerticalAlignment="Center" Opacity="{Binding IconOpacity}">
                   <Panel>
                     <PathIcon Data="{StaticResource IconTrophy}" Width="22" Height="22" Opacity="0.3" />
                     <Image Source="{Binding Icon}" Stretch="UniformToFill" />
@@ -92,7 +105,7 @@
                   <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
                   <TextBlock Text="{Binding Description}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
                   <WrapPanel Orientation="Horizontal" Margin="0,5,0,0">
-                    <Border Classes="chip live" IsVisible="{Binding HasUnlockedText}" Margin="0,0,6,0">
+                    <Border Classes="chip done" IsVisible="{Binding HasUnlockedText}" Margin="0,0,6,0">
                       <StackPanel Orientation="Horizontal" Spacing="5">
                         <PathIcon Data="{StaticResource IconCheck}" />
                         <TextBlock Text="{Binding UnlockedText}" />
@@ -126,7 +139,7 @@
       <!-- Barra flotante -->
       <Border Classes="floatbar">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{Binding Status}" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Status}" Classes="muted" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
             <Button Classes="ghost" Click="OnRevert" IsEnabled="{Binding CanSave}" ToolTip.Tip="Descartar cambios">
               <StackPanel Orientation="Horizontal" Spacing="8">
