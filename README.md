@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="docs/logo.png" width="96" alt="Logo de Nectarinia">
+  <img src="docs/banner.png" alt="Nectarinia">
 </p>
-
-<h1 align="center">Nectarinia</h1>
 
 <p align="center">
   Gestor ligero de logros e idle de horas para Steam, para Windows.<br>
@@ -40,7 +38,7 @@ cd Nectarinia
 
 El programa queda en la carpeta `dist\`. Abre `dist\Nectarinia.exe`.
 Si quieres un acceso directo en el escritorio, ejecuta `.\tools\crear-acceso-directo.ps1`.
-Para regenerar el logo, ejecuta `.\tools\make-icon.ps1`.
+Para regenerar el icono, ejecuta `.\tools\make-icon.ps1`, y para el banner, `.\tools\make-banner.ps1`.
 
 Para compilar necesitas:
 

@@ -1,12 +1,11 @@
 # Genera el logo de Nectarinia: silueta de suimanga (Nectarinia famosa) sobre verde malaquita,
 # en vuelo libando una protea rosa.
-# Salida: src\Nectarinia\Assets\nectarinia.ico (16-256 px), src\Nectarinia\Assets\logo-64.png y docs\logo.png
+# Salida: src\Nectarinia\Assets\nectarinia.ico (16-256 px) y src\Nectarinia\Assets\logo-64.png
 Add-Type -AssemblyName PresentationCore, WindowsBase
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot '..'
 $assets = Join-Path $root 'src\Nectarinia\Assets'
-$docs = Join-Path $root 'docs'
-New-Item -ItemType Directory -Force $assets, $docs | Out-Null
+New-Item -ItemType Directory -Force $assets | Out-Null
 
 # Geometria en una cuadricula de 256x256: suimanga en vuelo libando una protea
 $head   = 'M150,74 A22,22 0 1 1 149.9,74 Z'
@@ -53,7 +52,6 @@ $sizes = 256, 64, 48, 32, 24, 16
 $pngs = @()
 foreach ($sz in $sizes) { $pngs += , (New-LogoPng $sz) }
 [System.IO.File]::WriteAllBytes((Join-Path $assets 'logo-64.png'), $pngs[1])
-[System.IO.File]::WriteAllBytes((Join-Path $docs 'logo.png'), $pngs[0])
 
 # ICO con entradas PNG
 $out = New-Object System.IO.MemoryStream
@@ -70,4 +68,4 @@ for ($i = 0; $i -lt $sizes.Count; $i++) {
 foreach ($p in $pngs) { $w.Write($p) }
 $w.Flush()
 [System.IO.File]::WriteAllBytes((Join-Path $assets 'nectarinia.ico'), $out.ToArray())
-Write-Host "Logo generado en $assets y $docs"
+Write-Host "Logo generado en $assets"
