@@ -1,9 +1,9 @@
 // Nectarinia.Worker — tres modos:
 //
-//   Nectarinia.Worker <appid> --idle
+//   Nectarinia.Worker <appid> --idle [--minutes <n>]
 //       Idle independiente: suma horas hasta que se le pida parar (evento con nombre
-//       Local\Nectarinia.Stop.<appid>) o se cierre Steam. Sobrevive al cierre de la interfaz.
-//       Salida: READY | ALREADY | ERROR\t<msg>
+//       Local\Nectarinia.Stop.<appid>), se cumpla el tiempo elegido o se cierre Steam.
+//       Sobrevive al cierre de la interfaz. Salida: READY | ALREADY | ERROR\t<msg>
 //
 //   Nectarinia.Worker <appid>
 //       Modo interactivo (logros) por stdin/stdout, una línea por mensaje, campos con tabulador:
@@ -30,15 +30,21 @@ if (args.Length == 2 && args[0] == "--owned")
 
 if (args.Length < 1 || !uint.TryParse(args[0], NumberStyles.None, CultureInfo.InvariantCulture, out var appId) || appId == 0)
 {
-    Console.Error.WriteLine("Uso: Nectarinia.Worker <appid> [--idle] | --owned <archivo>");
+    Console.Error.WriteLine("Uso: Nectarinia.Worker <appid> [--idle [--minutes <n>]] | --owned <archivo>");
     return 1;
 }
 
-return args.Length > 1 && args[1] == "--idle" ? RunIdle(appId) : RunInteractive(appId);
+if (args.Length > 1 && args[1] == "--idle")
+{
+    var minutes = args.Length > 3 && args[2] == "--minutes"
+        && int.TryParse(args[3], NumberStyles.None, CultureInfo.InvariantCulture, out var m) ? m : 0;
+    return RunIdle(appId, minutes);
+}
+return RunInteractive(appId);
 
 // ---------------------------------------------------------------------------------------------
 
-static int RunIdle(uint appId)
+static int RunIdle(uint appId, int minutes)
 {
     using var mutex = new Mutex(true, IdleNames.Mutex(appId), out var created);
     if (!created)
@@ -57,11 +63,9 @@ static int RunIdle(uint appId)
     }
 
     var stateFile = IdleNames.StateFile(appId);
-    try
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(stateFile)!);
-        File.WriteAllText(stateFile, $"{Environment.ProcessId}\n{DateTime.UtcNow.Ticks}");
-    }
+    var started = DateTime.UtcNow;
+    var until = minutes > 0 ? started.AddMinutes(minutes).Ticks : 0L;
+    try { new IdleState(Environment.ProcessId, started.Ticks, until).Write(stateFile); }
     catch { /* solo informativo */ }
 
     Console.WriteLine("READY");
@@ -69,9 +73,22 @@ static int RunIdle(uint appId)
 
     try
     {
-        // Se despierta cada 30 s: vacía la cola de Steam y comprueba que siga abierto.
-        while (!stop.WaitOne(TimeSpan.FromSeconds(30)))
+        // Se despierta cada 30 s (o justo al cumplirse el tiempo): vacía la cola de Steam
+        // y comprueba que siga abierto.
+        while (true)
         {
+            // La interfaz puede cambiar o quitar el límite mientras tanto: se relee en cada vuelta.
+            if (IdleState.TryRead(stateFile) is { } state) until = state.UntilTicks;
+
+            var wait = TimeSpan.FromSeconds(30);
+            if (until > 0)
+            {
+                var left = new DateTime(until, DateTimeKind.Utc) - DateTime.UtcNow;
+                if (left <= TimeSpan.Zero) break;
+                if (left < wait) wait = left;
+            }
+            if (stop.WaitOne(wait)) break;
+
             steam.RunCallbacks();
             if (!SteamClient.IsSteamRunning()) break;
         }

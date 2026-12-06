@@ -586,6 +586,21 @@
     <Style Selector="Button.round.stop">
       <Setter Property="Background" Value="#E60A0F0D" />
     </Style>
+    <!-- Botón pequeño en la esquina de la portada -->
+    <Style Selector="Button.round.corner">
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+
+    <!-- Menú emergente (tiempo de idle) -->
+    <Style Selector="FlyoutPresenter">
+      <Setter Property="Background" Value="#141D1A" />
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeHover}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="4,10,4,8" />
+    </Style>
 
     <!-- Aviso flotante: aparece y se va solo -->
     <Style Selector="Border.toast">

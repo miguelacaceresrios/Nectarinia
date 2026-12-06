@@ -72,6 +72,8 @@ Para compilar necesitas:
 3. Pulsa **Farmear** en un juego. También puedes marcar varios y farmearlos juntos.
 4. Pulsa el trofeo de un juego para ver y editar sus logros.
 
+Para que un juego se pare solo, pulsa el **reloj** de la esquina de su portada y elige cuánto tiempo farmearlo: 1, 2, 5, 10 o 24 horas, o las horas que escribas. Se para a su hora aunque cierres Nectarinia. Si el juego ya está en idle, el reloj cambia cuándo se para o le quita el límite. Para los juegos marcados, usa el reloj que aparece junto a **Farmear marcados**.
+
 ¿Falta algún juego? Ve a **Ajustes → Añadir un juego** y escribe su AppID, que es el número de la URL de su página en la tienda.
 
 El idle se detiene al pulsar **Parar** o **Parar todo**, y también al cerrar Steam.

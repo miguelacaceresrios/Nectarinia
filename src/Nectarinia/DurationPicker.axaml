@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Nectarinia.DurationPicker"
+             Width="236">
+  <!-- Cuánto tiempo farmear: atajos de un clic y una cantidad a medida -->
+  <StackPanel>
+    <TextBlock x:Name="TitleText" Classes="navHeader" Text="FARMEAR DURANTE" Margin="12,4,12,6" />
+
+    <Button Classes="nav" Tag="60" Click="OnPreset" Content="1 hora" />
+    <Button Classes="nav" Tag="120" Click="OnPreset" Content="2 horas" />
+    <Button Classes="nav" Tag="300" Click="OnPreset" Content="5 horas" />
+    <Button Classes="nav" Tag="600" Click="OnPreset" Content="10 horas" />
+    <Button Classes="nav" Tag="1440" Click="OnPreset" Content="24 horas" />
+
+    <Border Height="1" Background="{StaticResource Stroke}" Margin="12,6" />
+
+    <!-- Sin flechas: se escribe el número (o se cambia con la rueda del ratón y las flechas del teclado) -->
+    <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,4,10,4">
+      <NumericUpDown x:Name="HoursBox" Value="3" Minimum="0.5" Maximum="999" Increment="0.5"
+                     FormatString="0.#" ShowButtonSpinner="False" Width="64" MinWidth="0"
+                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center" VerticalAlignment="Center"
+                     AutomationProperties.Name="Horas" ToolTip.Tip="Horas (de 0,5 a 999)" />
+      <TextBlock Grid.Column="1" Text="horas" Classes="muted" VerticalAlignment="Center" Margin="10,0" />
+      <Button x:Name="CustomButton" Grid.Column="2" Classes="play action" MinWidth="0" Padding="14,0"
+              Click="OnCustom" Content="Farmear" />
+    </Grid>
+
+    <Button x:Name="ClearButton" Classes="nav" Click="OnClear" IsVisible="False" Margin="0,4,0,0"
+            AutomationProperties.Name="Quitar límite">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <PathIcon Data="{StaticResource IconClose}" />
+        <TextBlock Text="Quitar límite" />
+      </StackPanel>
+    </Button>
+  </StackPanel>
+</UserControl>

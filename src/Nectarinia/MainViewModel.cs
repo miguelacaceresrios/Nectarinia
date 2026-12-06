@@ -307,17 +307,33 @@ public sealed class MainViewModel : ObservableObject
     private void SyncIdleState()
     {
         var running = IdleService.GetRunning();
+        var finished = new List<string>();
         foreach (var g in _all)
         {
             if (g.IsBusy) continue;
-            if (running.TryGetValue(g.AppId, out var since))
+            if (running.TryGetValue(g.AppId, out var info))
             {
-                if (g.IdleSince is null) g.IdleSince = since;
+                g.IdleUntil = info.Until;
+                if (g.IdleSince is null) g.IdleSince = info.Since;
                 else g.RefreshStatus();
             }
-            else g.IdleSince = null;
+            else
+            {
+                // El worker se paró solo al cumplirse el tiempo elegido.
+                if (g.IdleUntil is { } until && DateTime.Now >= until.AddMinutes(-1)) finished.Add(g.Name);
+                g.IdleSince = null;
+                g.IdleUntil = null;
+            }
         }
         UpdateIdleCount(running.Count);
+
+        if (finished.Count > 0)
+        {
+            if (_onlyIdling) ApplyFilter();
+            Status = finished.Count == 1
+                ? $"{finished[0]} terminó su tiempo de idle."
+                : $"{finished.Count} juegos terminaron su tiempo de idle.";
+        }
     }
 
     private void UpdateIdleCount(int count)
@@ -336,7 +352,7 @@ public sealed class MainViewModel : ObservableObject
         else await StartAsync([game]);
     }
 
-    public Task StartCheckedAsync()
+    public Task StartCheckedAsync(TimeSpan? limit = null)
     {
         var targets = _all.Where(g => g.IsChecked && !g.IsIdling && !g.IsBusy).ToList();
         if (targets.Count == 0)
@@ -344,10 +360,33 @@ public sealed class MainViewModel : ObservableObject
             Status = "Marca con la casilla los juegos que quieres farmear.";
             return Task.CompletedTask;
         }
-        return StartAsync(targets);
+        return StartAsync(targets, limit);
     }
 
-    private async Task StartAsync(List<GameItem> targets)
+    /// <summary>
+    /// Farmea un juego durante un tiempo. Si ya está en idle, cambia cuándo se para
+    /// (contando desde ahora); con null se le quita el límite.
+    /// </summary>
+    public async Task FarmForAsync(GameItem game, TimeSpan? limit)
+    {
+        if (game.IsBusy) return;
+        if (!game.IsIdling)
+        {
+            await StartAsync([game], limit);
+            return;
+        }
+        if (!await IdleService.SetLimitAsync(game.AppId, limit is { } l ? DateTime.UtcNow + l : null))
+        {
+            Status = $"{game.Name}: no se pudo cambiar el tiempo de idle.";
+            return;
+        }
+        SyncIdleState();
+        Status = limit is { } t
+            ? $"{game.Name} se parará dentro de {Duration.Long(t)}."
+            : $"{game.Name} seguirá en idle hasta que lo pares.";
+    }
+
+    private async Task StartAsync(List<GameItem> targets, TimeSpan? limit = null)
     {
         var free = MaxIdle - IdleService.GetRunning().Count;
         if (free <= 0)
@@ -368,7 +407,7 @@ public sealed class MainViewModel : ObservableObject
         await Task.WhenAll(targets.Select(async g =>
         {
             await gate.WaitAsync();
-            try { await IdleService.StartAsync(g.AppId); }
+            try { await IdleService.StartAsync(g.AppId, limit); }
             catch (Exception e) { lock (errors) errors.Add($"{g.Name}: {e.Message}"); }
             finally { gate.Release(); }
         }));
@@ -380,9 +419,12 @@ public sealed class MainViewModel : ObservableObject
         SyncIdleState();
 
         var ok = targets.Count - errors.Count;
-        Status = errors.Count == 0
-            ? $"Farmeando {ok} juego(s). Puedes cerrar la ventana: el idle sigue en segundo plano."
-            : $"{ok} iniciado(s), {errors.Count} con error. {errors[0]}";
+        var who = ok == 1 ? targets[0].Name : $"{ok} juegos";
+        Status = errors.Count > 0
+            ? $"{ok} iniciado(s), {errors.Count} con error. {errors[0]}"
+            : limit is { } l
+                ? $"Farmeando {who} durante {Duration.Long(l)}. {(ok == 1 ? "Se parará solo" : "Se pararán solos")} aunque cierres la ventana."
+                : $"Farmeando {who}. Puedes cerrar la ventana: el idle sigue en segundo plano.";
     }
 
     private async Task StopAsync(List<GameItem> targets)

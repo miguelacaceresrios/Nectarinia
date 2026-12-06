@@ -16,6 +16,6 @@ public static class IdleNames
     /// <summary>La interfaz lo activa para pedir al worker que pare.</summary>
     public static string StopEvent(uint appId) => $@"Local\Nectarinia.Stop.{appId.ToString(CultureInfo.InvariantCulture)}";
 
-    /// <summary>Archivo con "pid\ninicioUtcTicks" (solo informativo: el mutex es la fuente de verdad).</summary>
+    /// <summary>Archivo de estado (ver <see cref="IdleState"/>). El mutex sigue siendo la fuente de verdad.</summary>
     public static string StateFile(uint appId) => Path.Combine(StateDir, appId.ToString(CultureInfo.InvariantCulture));
 }

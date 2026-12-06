@@ -9,9 +9,16 @@ public partial class MainWindow : Window
 {
     private readonly Dictionary<uint, AchievementsWindow> _achievementWindows = [];
 
+    // Un solo selector de tiempo para todas las portadas y para la barra de marcados.
+    private readonly DurationPicker _durationPicker = new();
+    private readonly Flyout _durationFlyout;
+    private GameItem? _durationTarget; // null = los juegos marcados
+
     public MainWindow()
     {
         InitializeComponent();
+        _durationFlyout = new Flyout { Content = _durationPicker, Placement = PlacementMode.BottomEdgeAlignedRight };
+        _durationPicker.Picked += OnDurationPicked;
         Opened += async (_, _) =>
         {
             await Vm.LoadAsync();
@@ -92,6 +99,30 @@ public partial class MainWindow : Window
     private async void OnToggleIdle(object? sender, RoutedEventArgs e)
     {
         if (ItemOf(sender) is { } game) await Vm.ToggleIdleAsync(game);
+    }
+
+    private void OnTileDuration(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control anchor || ItemOf(sender) is not { } game) return;
+        _durationTarget = game;
+        if (game.IsIdling) _durationPicker.Configure("Parar dentro de", "Aplicar", canClear: game.HasIdleLimit);
+        else _durationPicker.Configure("Farmear durante", "Farmear", canClear: false);
+        _durationFlyout.ShowAt(anchor);
+    }
+
+    private void OnCheckedDuration(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control anchor) return;
+        _durationTarget = null;
+        _durationPicker.Configure("Farmear marcados durante", "Farmear", canClear: false);
+        _durationFlyout.ShowAt(anchor);
+    }
+
+    private async void OnDurationPicked(object? sender, TimeSpan? limit)
+    {
+        _durationFlyout.Hide();
+        if (_durationTarget is { } game) await Vm.FarmForAsync(game, limit);
+        else await Vm.StartCheckedAsync(limit);
     }
 
     private async void OnRowAchievements(object? sender, RoutedEventArgs e)

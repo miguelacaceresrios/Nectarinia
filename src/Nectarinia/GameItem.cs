@@ -91,6 +91,22 @@ public sealed class GameItem(uint appId, string name) : ObservableObject
     public bool IsIdling => _idleSince is not null;
     public string IdleButtonText => IsIdling ? "Parar" : "Farmear";
 
+    // Hora a la que el idle se para solo (null = sin límite).
+    private DateTime? _idleUntil;
+    public DateTime? IdleUntil
+    {
+        get => _idleUntil;
+        set
+        {
+            if (!Set(ref _idleUntil, value)) return;
+            Raise(nameof(HasIdleLimit));
+            Raise(nameof(HasNoIdleLimit));
+            RefreshStatus();
+        }
+    }
+    public bool HasIdleLimit => _idleUntil is not null;
+    public bool HasNoIdleLimit => _idleUntil is null;
+
     private bool _isBusy;
     public bool IsBusy
     {
@@ -116,7 +132,12 @@ public sealed class GameItem(uint appId, string name) : ObservableObject
     {
         if (_isBusy) { StatusText = IsIdling ? "Deteniendo…" : "Conectando…"; return; }
         if (_idleSince is not { } since) { StatusText = ""; return; }
-        var t = DateTime.Now - since;
-        StatusText = "Farmeando · " + (t.TotalHours >= 1 ? $"{(int)t.TotalHours} h {t.Minutes:00} min" : $"{Math.Max(0, t.Minutes)} min");
+        if (_idleUntil is { } until)
+        {
+            var left = until - DateTime.Now;
+            StatusText = left > TimeSpan.Zero ? "Quedan " + Duration.Short(left, roundUp: true) : "Terminando…";
+            return;
+        }
+        StatusText = "Farmeando · " + Duration.Short(DateTime.Now - since);
     }
 }

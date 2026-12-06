@@ -249,7 +249,11 @@
                                     </LinearGradientBrush>
                                   </Border.Background>
                                   <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom">
-                                    <Ellipse Width="6" Height="6" Fill="{StaticResource Pink}" VerticalAlignment="Center" />
+                                    <!-- Punto si es sin límite; reloj si se para solo -->
+                                    <Ellipse Width="6" Height="6" Fill="{StaticResource Pink}" VerticalAlignment="Center"
+                                             IsVisible="{Binding HasNoIdleLimit}" />
+                                    <PathIcon Data="{StaticResource IconClock}" Width="12" Height="12" Foreground="{StaticResource Pink}"
+                                              VerticalAlignment="Center" IsVisible="{Binding HasIdleLimit}" />
                                     <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource Pink}" FontSize="12" FontWeight="SemiBold" />
                                   </StackPanel>
                                 </Border>
@@ -273,6 +277,12 @@
                                       <PathIcon Data="{StaticResource IconTrophy}" Width="16" Height="16" />
                                     </Button>
                                   </StackPanel>
+                                  <!-- Esquina: elegir cuánto tiempo farmear -->
+                                  <Button Classes="round glass corner" Click="OnTileDuration" IsEnabled="{Binding IsNotBusy}"
+                                          HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,8,0"
+                                          ToolTip.Tip="Elegir cuánto tiempo farmear" AutomationProperties.Name="Tiempo de idle">
+                                    <PathIcon Data="{StaticResource IconClock}" Width="14" Height="14" />
+                                  </Button>
                                 </Panel>
 
                                 <CheckBox Classes="pick" IsChecked="{Binding IsChecked}" MinWidth="0" Margin="8,4"
@@ -327,6 +337,11 @@
                     <PathIcon Data="{StaticResource IconPlay}" Width="12" Height="12" />
                     <TextBlock Text="{Binding CheckedText}" />
                   </StackPanel>
+                </Button>
+                <Button Classes="play" Click="OnCheckedDuration" IsVisible="{Binding HasChecked}"
+                        Padding="10,0" VerticalAlignment="Stretch"
+                        ToolTip.Tip="Farmear los marcados durante un tiempo" AutomationProperties.Name="Farmear marcados durante un tiempo">
+                  <PathIcon Data="{StaticResource IconClock}" Width="14" Height="14" />
                 </Button>
               </StackPanel>
             </Border>
