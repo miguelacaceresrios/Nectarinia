@@ -6,6 +6,8 @@ Todas las versiones de Nectarinia. Descárgalas desde [Releases](https://github.
 
 - **La biblioteca muestra primero lo que te importa**: lo jugado en las últimas 2 semanas y después lo más jugado. Se puede cambiar a "Más jugados", "Jugados recientemente" o "Nombre (A-Z)".
 - Cada portada muestra las horas jugadas.
+- **Diseño más limpio**: barra lateral más simple y sin botones de píldora; el fondo es uno solo para toda la ventana.
+- En la ventana de logros, casillas en lugar de interruptores y una cabecera que se funde con el fondo.
 - El acceso directo del escritorio ya no se queda con el icono antiguo.
 
 ## [1.0.1] - 2026-12-06

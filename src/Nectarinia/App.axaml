@@ -25,6 +25,21 @@
     <SolidColorBrush x:Key="PinkStroke" Color="#80F9A8D4" />
     <SolidColorBrush x:Key="Danger" Color="#F87171" />
 
+    <!-- Fondo de las ventanas: un único lienzo con brillos suaves, como el banner
+         (esmeralda arriba a la izquierda, rosa abajo a la derecha). Caída escalonada para que no haya cortes. -->
+    <RadialGradientBrush x:Key="GlowGreen" Center="0%,0%" GradientOrigin="0%,0%" RadiusX="80%" RadiusY="120%">
+      <GradientStop Offset="0" Color="#2610B981" />
+      <GradientStop Offset="0.3" Color="#1710B981" />
+      <GradientStop Offset="0.6" Color="#0810B981" />
+      <GradientStop Offset="1" Color="#0010B981" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="GlowPink" Center="100%,100%" GradientOrigin="100%,100%" RadiusX="70%" RadiusY="110%">
+      <GradientStop Offset="0" Color="#1EF472B6" />
+      <GradientStop Offset="0.3" Color="#12F472B6" />
+      <GradientStop Offset="0.6" Color="#06F472B6" />
+      <GradientStop Offset="1" Color="#00F472B6" />
+    </RadialGradientBrush>
+
     <!-- Iconos (Material, 24x24) -->
     <StreamGeometry x:Key="IconSearch">M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z</StreamGeometry>
     <StreamGeometry x:Key="IconPlay">M8 5v14l11-7z</StreamGeometry>
@@ -72,8 +87,9 @@
 
     <!-- Tarjetas -->
     <Style Selector="Border.card">
-      <Setter Property="Background" Value="{StaticResource Surface}" />
-      <Setter Property="BorderBrush" Value="{StaticResource Stroke}" />
+      <!-- Translúcidas: dejan ver el fondo común de la ventana -->
+      <Setter Property="Background" Value="#09FFFFFF" />
+      <Setter Property="BorderBrush" Value="#0DFFFFFF" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="12" />
       <Setter Property="Padding" Value="10" />
@@ -100,8 +116,8 @@
       </Style.Animations>
     </Style>
     <Style Selector="Border.card:pointerover">
-      <Setter Property="Background" Value="{StaticResource SurfaceHover}" />
-      <Setter Property="BorderBrush" Value="{StaticResource StrokeHover}" />
+      <Setter Property="Background" Value="#10FFFFFF" />
+      <Setter Property="BorderBrush" Value="#1AFFFFFF" />
     </Style>
     <Style Selector="Border.card.idling">
       <Setter Property="BorderBrush" Value="{StaticResource PinkStroke}" />
@@ -143,11 +159,10 @@
       <Setter Property="Background" Value="#131C19" />
     </Style>
 
-    <!-- Chips -->
+    <!-- Etiquetas: texto con icono, sin fondo -->
     <Style Selector="Border.chip">
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="8,2" />
-      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Border.chip TextBlock">
@@ -159,18 +174,12 @@
       <Setter Property="Height" Value="11" />
       <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
     </Style>
-    <Style Selector="Border.chip.live">
-      <Setter Property="Background" Value="{StaticResource PinkSoft}" />
-    </Style>
     <Style Selector="Border.chip.live TextBlock">
       <Setter Property="Foreground" Value="{StaticResource Pink}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Border.chip.live PathIcon">
       <Setter Property="Foreground" Value="{StaticResource Pink}" />
-    </Style>
-    <Style Selector="Border.chip.done">
-      <Setter Property="Background" Value="{StaticResource AccentSoft}" />
     </Style>
     <Style Selector="Border.chip.done TextBlock">
       <Setter Property="Foreground" Value="{StaticResource Accent}" />
@@ -205,9 +214,6 @@
       </Setter>
     </Style>
 
-    <Style Selector="Border.chip.pending">
-      <Setter Property="Background" Value="{StaticResource PinkSoft}" />
-    </Style>
     <Style Selector="Border.chip.pending TextBlock">
       <Setter Property="Foreground" Value="{StaticResource Pink}" />
       <Setter Property="FontWeight" Value="SemiBold" />
@@ -416,30 +422,41 @@
     <!-- Barra flotante inferior -->
     <!-- ===== Barra lateral ===== -->
     <Style Selector="Border.sidebar">
-      <Setter Property="Background" Value="#0C1311" />
-      <Setter Property="BorderBrush" Value="{StaticResource Stroke}" />
-      <Setter Property="BorderThickness" Value="0,0,1,0" />
+      <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Button.nav">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-      <Setter Property="Padding" Value="12,9" />
-      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="CornerRadius" Value="0" />
       <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Foreground" Duration="0:0:0.12" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.nav /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Button.nav PathIcon">
       <Setter Property="Width" Value="15" />
       <Setter Property="Height" Value="15" />
       <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
     </Style>
-    <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#0FFFFFFF" />
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.nav:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.nav:pointerover PathIcon">
       <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.nav.active /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource AccentSoft}" />
       <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.nav.active TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button.nav.active PathIcon">
       <Setter Property="Foreground" Value="{StaticResource Accent}" />
@@ -459,18 +476,28 @@
       <Setter Property="Opacity" Value="0.45" />
     </Style>
     <!-- Aviso de actualización en la barra lateral -->
-    <Style Selector="Button.update">
-      <Setter Property="HorizontalAlignment" Value="Stretch" />
-      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-      <Setter Property="Padding" Value="14,10" />
-      <Setter Property="CornerRadius" Value="12" />
-      <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AccentStroke}" />
-      <Setter Property="BorderThickness" Value="1" />
+    <Style Selector="Button.update TextBlock.title">
+      <Setter Property="Foreground" Value="{StaticResource Accent}" />
     </Style>
-    <Style Selector="Button.update:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#2E34D399" />
-      <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+    <Style Selector="Button.update:pointerover TextBlock.title">
+      <Setter Property="Foreground" Value="{StaticResource AccentHover}" />
+    </Style>
+
+    <!-- Resumen de la barra lateral: filas de texto -->
+    <Style Selector="StackPanel.stat">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="Spacing" Value="12" />
+      <Setter Property="Margin" Value="12,4" />
+    </Style>
+    <Style Selector="StackPanel.stat PathIcon">
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="14" />
+      <Setter Property="Foreground" Value="{StaticResource TextFaint}" />
+    </Style>
+    <Style Selector="StackPanel.stat TextBlock">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.navHeader">
       <Setter Property="FontSize" Value="11" />
@@ -546,7 +573,7 @@
       <Setter Property="Width" Value="40" />
       <Setter Property="Height" Value="40" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="CornerRadius" Value="10" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
@@ -565,8 +592,8 @@
       <Setter Property="Background" Value="#1A2623" />
       <Setter Property="BorderBrush" Value="{StaticResource StrokeHover}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="999" />
-      <Setter Property="Padding" Value="14,8,18,8" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="14,9,18,9" />
       <Setter Property="Margin" Value="24,10" />
       <Setter Property="MaxWidth" Value="560" />
       <Setter Property="HorizontalAlignment" Value="Center" />
@@ -596,7 +623,7 @@
       <Setter Property="Background" Value="#131C19" />
       <Setter Property="BorderBrush" Value="{StaticResource StrokeHover}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="CornerRadius" Value="12" />
       <Setter Property="Padding" Value="16,10" />
       <Setter Property="Margin" Value="24,0,24,18" />
       <Setter Property="BoxShadow" Value="0 12 32 0 #99000000" />
@@ -608,38 +635,15 @@
       <Setter Property="Background" Value="#22FFFFFF" />
     </Style>
 
-    <!-- Píldoras de estadísticas de la cabecera -->
-    <Style Selector="Border.pill">
-      <Setter Property="Background" Value="{StaticResource Surface}" />
-      <Setter Property="BorderBrush" Value="{StaticResource Stroke}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="999" />
-      <Setter Property="Padding" Value="12,5" />
-      <Setter Property="Margin" Value="0,0,8,8" />
-    </Style>
-    <Style Selector="Border.pill PathIcon">
-      <Setter Property="Width" Value="13" />
-      <Setter Property="Height" Value="13" />
-      <Setter Property="Foreground" Value="{StaticResource Accent}" />
-    </Style>
-    <Style Selector="Border.pill TextBlock">
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
-    </Style>
-    <Style Selector="Border.pill TextBlock.value">
-      <Setter Property="Foreground" Value="White" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-
     <!-- Panel de ajustes -->
     <Style Selector="SplitView">
-      <Setter Property="PaneBackground" Value="#0C1311" />
+      <Setter Property="PaneBackground" Value="#0E1513" />
     </Style>
     <Style Selector="Border.section">
       <Setter Property="Background" Value="{StaticResource Bg}" />
       <Setter Property="BorderBrush" Value="{StaticResource Stroke}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="16" />
     </Style>
     <Style Selector="TextBlock.sectionTitle">

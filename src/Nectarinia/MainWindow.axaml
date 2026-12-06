@@ -13,7 +13,7 @@
 
     <!-- ===================== Panel de ajustes ===================== -->
     <SplitView.Pane>
-      <Border Classes="sidebar" BorderThickness="1,0,0,0">
+      <Border BorderBrush="{StaticResource Stroke}" BorderThickness="1,0,0,0">
         <Grid RowDefinitions="Auto,*,Auto" Margin="0,44,0,0">
           <!-- Cabecera -->
           <Grid Margin="24,0,16,18" ColumnDefinitions="*,Auto">
@@ -113,7 +113,10 @@
     </SplitView.Pane>
 
     <!-- ===================== Contenido ===================== -->
-    <Grid ColumnDefinitions="232,*">
+    <Grid ColumnDefinitions="224,*">
+      <!-- Fondo común a barra lateral y contenido -->
+      <Border Grid.ColumnSpan="2" Background="{StaticResource GlowGreen}" IsHitTestVisible="False" />
+      <Border Grid.ColumnSpan="2" Background="{StaticResource GlowPink}" IsHitTestVisible="False" />
 
       <!-- ===== Barra lateral ===== -->
       <Border Classes="sidebar">
@@ -144,29 +147,28 @@
           <!-- Resumen y acciones -->
           <StackPanel Grid.Row="3" Spacing="2" Margin="0,0,0,16">
             <!-- Aviso de versión nueva -->
-            <Button Classes="update" IsVisible="{Binding HasUpdate}" Click="OnOpenUpdate" Margin="0,0,0,10"
+            <Button Classes="nav update" IsVisible="{Binding HasUpdate}" Click="OnOpenUpdate" Margin="0,0,0,6"
                     ToolTip.Tip="Abrir la página de descarga">
-              <Grid ColumnDefinitions="Auto,*">
-                <Ellipse Width="8" Height="8" Fill="{StaticResource Accent}" VerticalAlignment="Center" />
-                <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="1">
-                  <TextBlock Text="{Binding UpdateText}" FontWeight="SemiBold" FontSize="13" />
-                  <TextBlock Classes="hint" Text="Pulsa para descargarla" />
-                </StackPanel>
-              </Grid>
-            </Button>
-            <Border Classes="section" Margin="0,0,0,10" Padding="14,12">
-              <StackPanel Spacing="10">
-                <StackPanel Spacing="1">
-                  <TextBlock Classes="hint" Text="Farmeado en esta sesión" />
-                  <TextBlock Text="{Binding TotalIdleText}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Accent}"
-                             FontFamily="Segoe UI Variable Display, Segoe UI, sans-serif" />
-                </StackPanel>
-                <StackPanel Spacing="1">
-                  <TextBlock Classes="hint" Text="Juegos en idle" />
-                  <TextBlock Text="{Binding IdleCountText}" FontSize="15" FontWeight="SemiBold" />
-                </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Ellipse Width="7" Height="7" Fill="{StaticResource Accent}" VerticalAlignment="Center" Margin="4,0" />
+                <TextBlock Classes="title" Text="{Binding UpdateText}" FontWeight="SemiBold" VerticalAlignment="Center" />
               </StackPanel>
-            </Border>
+            </Button>
+
+            <!-- Resumen -->
+            <StackPanel Classes="stat" ToolTip.Tip="Tiempo farmeado en esta sesión">
+              <PathIcon Data="{StaticResource IconClock}" />
+              <TextBlock>
+                <Run Text="{Binding TotalIdleText}" Foreground="White" FontWeight="SemiBold" /><Run Text=" farmeados" />
+              </TextBlock>
+            </StackPanel>
+            <StackPanel Classes="stat" ToolTip.Tip="Steam cuenta horas en 32 juegos a la vez como máximo">
+              <PathIcon Data="{StaticResource IconPlay}" />
+              <TextBlock>
+                <Run Text="{Binding IdleCountText}" Foreground="White" FontWeight="SemiBold" /><Run Text=" en idle" />
+              </TextBlock>
+            </StackPanel>
+            <Border Height="1" Background="{StaticResource Stroke}" Margin="12,12,12,10" />
             <Button Classes="nav" Click="OnOpenSettings" ToolTip.Tip="Añadir un juego por su AppID">
               <StackPanel Orientation="Horizontal" Spacing="12">
                 <PathIcon Data="{StaticResource IconPlus}" />
@@ -185,23 +187,6 @@
 
       <!-- ===== Zona principal ===== -->
       <Panel Grid.Column="1">
-        <Border IsHitTestVisible="False">
-          <Border.Background>
-            <RadialGradientBrush Center="0%,0%" GradientOrigin="0%,0%" RadiusX="80%" RadiusY="80%">
-              <GradientStop Offset="0" Color="#1834D399" />
-              <GradientStop Offset="1" Color="#0034D399" />
-            </RadialGradientBrush>
-          </Border.Background>
-        </Border>
-        <Border IsHitTestVisible="False">
-          <Border.Background>
-            <RadialGradientBrush Center="100%,0%" GradientOrigin="100%,0%" RadiusX="70%" RadiusY="70%">
-              <GradientStop Offset="0" Color="#10F9A8D4" />
-              <GradientStop Offset="1" Color="#00F9A8D4" />
-            </RadialGradientBrush>
-          </Border.Background>
-        </Border>
-
         <Grid RowDefinitions="44,Auto,*">
           <!-- Cabecera: título, búsqueda y recargar -->
           <Grid Grid.Row="1" Margin="32,0,32,18" ColumnDefinitions="*,Auto,Auto,Auto">
@@ -255,12 +240,17 @@
                                 <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" IsVisible="{Binding HasCover}" />
                                 <Image Source="{Binding Thumbnail}" Stretch="Uniform" IsVisible="{Binding HasNoCover}" />
 
-                                <!-- Estado de idle -->
-                                <Border Classes="chip live" Background="#E60A0F0D" IsVisible="{Binding IsIdling}"
-                                        HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8">
-                                  <StackPanel Orientation="Horizontal" Spacing="6">
+                                <!-- Estado de idle: texto sobre un degradado oscuro en la base de la portada -->
+                                <Border IsVisible="{Binding IsIdling}" VerticalAlignment="Bottom" Height="64" Padding="10,0,10,9">
+                                  <Border.Background>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                      <GradientStop Offset="0" Color="#000A0F0D" />
+                                      <GradientStop Offset="1" Color="#E60A0F0D" />
+                                    </LinearGradientBrush>
+                                  </Border.Background>
+                                  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom">
                                     <Ellipse Width="6" Height="6" Fill="{StaticResource Pink}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding StatusText}" />
+                                    <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource Pink}" FontSize="12" FontWeight="SemiBold" />
                                   </StackPanel>
                                 </Border>
 
@@ -270,7 +260,7 @@
                                   <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center"
                                               VerticalAlignment="Center">
                                     <Button Classes="round" Classes.play="{Binding !IsIdling}" Classes.stop="{Binding IsIdling}"
-                                            Width="48" Height="48" CornerRadius="24"
+                                            Width="48" Height="48" CornerRadius="12"
                                             IsEnabled="{Binding IsNotBusy}" Click="OnToggleIdle"
                                             ToolTip.Tip="{Binding IdleButtonText}" AutomationProperties.Name="{Binding IdleButtonText}">
                                       <Panel>

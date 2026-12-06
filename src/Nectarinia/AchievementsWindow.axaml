@@ -14,7 +14,10 @@
       <Setter Property="Padding" Value="12,7" />
     </Style>
   </Window.Styles>
-  <Grid ColumnDefinitions="260,*">
+  <Grid ColumnDefinitions="252,*">
+    <!-- Fondo común a barra lateral y contenido -->
+    <Border Grid.ColumnSpan="2" Background="{StaticResource GlowGreen}" IsHitTestVisible="False" />
+    <Border Grid.ColumnSpan="2" Background="{StaticResource GlowPink}" IsHitTestVisible="False" />
 
     <!-- ===== Barra lateral: juego, progreso, filtros y edición ===== -->
     <Border Classes="sidebar">
@@ -33,18 +36,16 @@
                      TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Margin="0,0,0,10" />
 
           <!-- Progreso -->
-          <Border Classes="section" Padding="14,10" Margin="0,0,0,12">
-            <StackPanel Spacing="6">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="{Binding PercentText}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Accent}"
-                           FontFamily="Segoe UI Variable Display, Segoe UI, sans-serif" />
-                <TextBlock Classes="hint" Text="completado" VerticalAlignment="Bottom" Margin="0,0,0,5" />
-              </StackPanel>
-              <ProgressBar Classes="hero" Value="{Binding UnlockedCount}" Maximum="{Binding TotalCount}"
-                           Height="6" MinHeight="6" CornerRadius="3" />
-              <TextBlock Classes="hint" Text="{Binding ProgressText}" />
+          <StackPanel Spacing="6" Margin="12,4,12,18">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding PercentText}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Accent}"
+                         FontFamily="Segoe UI Variable Display, Segoe UI, sans-serif" />
+              <TextBlock Classes="hint" Text="completado" VerticalAlignment="Bottom" Margin="0,0,0,5" />
             </StackPanel>
-          </Border>
+            <ProgressBar Classes="hero" Value="{Binding UnlockedCount}" Maximum="{Binding TotalCount}"
+                         Height="4" MinHeight="4" CornerRadius="2" />
+            <TextBlock Classes="hint" Text="{Binding ProgressText}" />
+          </StackPanel>
 
           <!-- Filtros -->
           <TextBlock Classes="navHeader" Text="MOSTRAR" />
@@ -105,18 +106,23 @@
 
     <!-- ===== Zona principal ===== -->
     <Panel Grid.Column="1">
-      <!-- Arte del juego, difuminado hacia el fondo -->
+      <!-- Arte del juego. Dos máscaras anidadas: se desvanece por la izquierda y hacia abajo sobre el fondo común, sin bordes -->
       <Panel Height="260" VerticalAlignment="Top" IsHitTestVisible="False">
-        <Image Source="{Binding Hero}" Stretch="UniformToFill" VerticalAlignment="Center" Opacity="0.55" />
-        <Border>
-          <Border.Background>
+        <Panel.OpacityMask>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Offset="0" Color="#00000000" />
+            <GradientStop Offset="0.35" Color="#FF000000" />
+          </LinearGradientBrush>
+        </Panel.OpacityMask>
+        <Image Source="{Binding Hero}" Stretch="UniformToFill" VerticalAlignment="Center" Opacity="0.4">
+          <Image.OpacityMask>
             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-              <GradientStop Offset="0" Color="#800A0F0D" />
-              <GradientStop Offset="0.6" Color="#D90A0F0D" />
-              <GradientStop Offset="1" Color="#FF0A0F0D" />
+              <GradientStop Offset="0" Color="#FF000000" />
+              <GradientStop Offset="0.45" Color="#99000000" />
+              <GradientStop Offset="1" Color="#00000000" />
             </LinearGradientBrush>
-          </Border.Background>
-        </Border>
+          </Image.OpacityMask>
+        </Image>
       </Panel>
 
       <Grid RowDefinitions="44,Auto,*">
@@ -164,19 +170,19 @@
                       <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
                       <TextBlock Text="{Binding Description}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
                       <WrapPanel Orientation="Horizontal" Margin="0,5,0,0">
-                        <Border Classes="chip done" IsVisible="{Binding HasUnlockedText}" Margin="0,0,6,0">
+                        <Border Classes="chip done" IsVisible="{Binding HasUnlockedText}" Margin="0,0,16,0">
                           <StackPanel Orientation="Horizontal" Spacing="5">
                             <PathIcon Data="{StaticResource IconCheck}" />
                             <TextBlock Text="{Binding UnlockedText}" />
                           </StackPanel>
                         </Border>
-                        <Border Classes="chip" IsVisible="{Binding IsHidden}" Margin="0,0,6,0">
+                        <Border Classes="chip" IsVisible="{Binding IsHidden}" Margin="0,0,16,0">
                           <StackPanel Orientation="Horizontal" Spacing="5">
                             <PathIcon Data="{StaticResource IconEyeOff}" />
                             <TextBlock Text="Oculto" />
                           </StackPanel>
                         </Border>
-                        <Border Classes="chip" IsVisible="{Binding IsProtected}" Margin="0,0,6,0">
+                        <Border Classes="chip" IsVisible="{Binding IsProtected}" Margin="0,0,16,0">
                           <StackPanel Orientation="Horizontal" Spacing="5">
                             <PathIcon Data="{StaticResource IconLock}" />
                             <TextBlock Text="Protegido" />
@@ -187,8 +193,9 @@
                         </Border>
                       </WrapPanel>
                     </StackPanel>
-                    <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsAchieved}" IsEnabled="{Binding CanEdit}"
-                                  OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" />
+                    <CheckBox Grid.Column="2" IsChecked="{Binding IsAchieved}" IsEnabled="{Binding CanEdit}"
+                              MinWidth="0" Margin="0,0,4,0" VerticalAlignment="Center"
+                              ToolTip.Tip="Desbloqueado" AutomationProperties.Name="{Binding Name}" />
                   </Grid>
                 </Border>
               </DataTemplate>
