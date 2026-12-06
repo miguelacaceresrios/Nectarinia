@@ -458,6 +458,20 @@
     <Style Selector="Button.nav:disabled">
       <Setter Property="Opacity" Value="0.45" />
     </Style>
+    <!-- Aviso de actualización en la barra lateral -->
+    <Style Selector="Button.update">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Background" Value="{StaticResource AccentSoft}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentStroke}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.update:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2E34D399" />
+      <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+    </Style>
     <Style Selector="TextBlock.navHeader">
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />

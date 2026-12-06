@@ -1,0 +1,15 @@
+# Cambios
+
+Todas las versiones de Nectarinia. Descárgalas desde [Releases](https://github.com/miguelacaceresrios/Nectarinia/releases).
+
+## [1.0.0] - 2026-12-06
+
+Primera versión estable.
+
+- **Biblioteca en cuadrícula**: tus juegos con sus portadas verticales, barra lateral con filtros y resumen del idle.
+- **Idle de horas** en hasta 32 juegos a la vez. Sigue en segundo plano aunque cierres la ventana.
+- **Ventana de logros** con portada, progreso, filtros, orden (recientes, nombre, bloqueados primero) y edición en bloque.
+- **Avisos ligeros** que aparecen y se van solos, y pantallas vacías con indicaciones.
+- **Atajos de teclado**: `Ctrl+F`, `F5`, `Esc`, `Ctrl+,`, `Ctrl+S` y `Ctrl+Z`.
+- **Aviso de actualizaciones**: Nectarinia te avisa cuando hay una versión nueva.
+- Nuevo icono y nueva paleta inspirada en el suimanga malaquita.

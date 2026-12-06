@@ -12,7 +12,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Opened += async (_, _) => await Vm.LoadAsync();
+        Opened += async (_, _) =>
+        {
+            await Vm.LoadAsync();
+            await Vm.CheckForUpdatesAsync(manual: false);
+        };
     }
 
     private MainViewModel Vm => (MainViewModel)DataContext!;
@@ -74,6 +78,10 @@ public partial class MainWindow : Window
         if (e.Key == Key.Enter) OnAddAppId(sender, e);
         else if (e.Key == Key.Escape) SettingsView.IsPaneOpen = false;
     }
+
+    private void OnOpenUpdate(object? sender, RoutedEventArgs e) => Vm.OpenUpdate();
+    private void OnOpenRepository(object? sender, RoutedEventArgs e) => Vm.OpenRepository();
+    private async void OnCheckUpdates(object? sender, RoutedEventArgs e) => await Vm.CheckForUpdatesAsync(manual: true);
 
     private void OnOpenDataFolder(object? sender, RoutedEventArgs e) => Vm.OpenDataFolder();
     private async void OnClearCache(object? sender, RoutedEventArgs e) => await Vm.ClearImageCacheAsync();

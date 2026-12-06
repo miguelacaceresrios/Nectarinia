@@ -83,7 +83,24 @@
                 </StackPanel>
               </Button>
               <TextBlock Classes="hint" Margin="12,6,12,0"
-                         Text="Todo se guarda solo en tu PC. Nectarinia no envía nada a ningún servidor." />
+                         Text="Todo se guarda solo en tu PC. Nectarinia no envía tus datos a ningún servidor." />
+
+              <!-- Acerca de -->
+              <TextBlock Classes="navHeader" Text="ACERCA DE" Margin="12,18,0,6" />
+              <Button Classes="nav" Click="OnCheckUpdates">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <PathIcon Data="{StaticResource IconRefresh}" />
+                  <TextBlock Text="Buscar actualizaciones" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="nav" Click="OnOpenRepository">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <PathIcon Data="{StaticResource IconFolder}" />
+                  <TextBlock Text="Código fuente en GitHub" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <TextBlock Classes="hint" Margin="12,6,12,0"
+                         Text="Al abrirse, Nectarinia consulta GitHub para saber si hay una versión nueva." />
             </StackPanel>
           </ScrollViewer>
 
@@ -126,6 +143,17 @@
 
           <!-- Resumen y acciones -->
           <StackPanel Grid.Row="3" Spacing="2" Margin="0,0,0,16">
+            <!-- Aviso de versión nueva -->
+            <Button Classes="update" IsVisible="{Binding HasUpdate}" Click="OnOpenUpdate" Margin="0,0,0,10"
+                    ToolTip.Tip="Abrir la página de descarga">
+              <Grid ColumnDefinitions="Auto,*">
+                <Ellipse Width="8" Height="8" Fill="{StaticResource Accent}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="1">
+                  <TextBlock Text="{Binding UpdateText}" FontWeight="SemiBold" FontSize="13" />
+                  <TextBlock Classes="hint" Text="Pulsa para descargarla" />
+                </StackPanel>
+              </Grid>
+            </Button>
             <Border Classes="section" Margin="0,0,0,10" Padding="14,12">
               <StackPanel Spacing="10">
                 <StackPanel Spacing="1">
@@ -273,7 +301,7 @@
                         Spacing="6" Margin="0,0,0,60">
               <Border Width="96" Height="96" CornerRadius="48" HorizontalAlignment="Center" Margin="0,0,0,10"
                       Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource Stroke}" BorderThickness="1">
-                <Image Source="/Assets/logo-64.png" Width="52" Height="52" Opacity="0.85" />
+                <PathIcon Data="{StaticResource IconGamepad}" Width="36" Height="36" Foreground="{StaticResource Accent}" />
               </Border>
               <TextBlock Text="{Binding EmptyTitle}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
               <TextBlock Text="{Binding EmptyHint}" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="340" />

@@ -1,43 +1,53 @@
-# Genera el logo de Nectarinia: silueta de suimanga (Nectarinia famosa) sobre verde malaquita,
-# en vuelo libando una protea rosa.
-# Salida: src\Nectarinia\Assets\nectarinia.ico (16-256 px) y src\Nectarinia\Assets\logo-64.png
+﻿# Genera el icono de Nectarinia: monograma "N" con el degradado del banner (menta, blanco, rosa)
+# sobre una baldosa oscura con brillos suaves.
+# Salida: src\Nectarinia\Assets\nectarinia.ico (16-256 px)
+param([string]$Preview)
 Add-Type -AssemblyName PresentationCore, WindowsBase
 $ErrorActionPreference = 'Stop'
-$root = Join-Path $PSScriptRoot '..'
-$assets = Join-Path $root 'src\Nectarinia\Assets'
-New-Item -ItemType Directory -Force $assets | Out-Null
+$assets = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\Nectarinia\Assets'))
 
-# Geometria en una cuadricula de 256x256: suimanga en vuelo libando una protea
-$head   = 'M150,74 A22,22 0 1 1 149.9,74 Z'
-$beak   = 'M168,92 C190,98 210,112 224,136 C208,120 190,110 168,106 Z'
-$body   = 'M132,90 C108,104 96,132 102,158 C108,176 128,178 144,164 C162,148 172,122 170,104 Z'
-$wing   = 'M140,112 C118,88 92,64 52,48 C70,76 90,106 116,136 Z'
-$tail   = 'M112,160 C100,184 84,202 58,218 C74,196 88,176 98,152 Z'
-$band   = 'M170,104 C170,116 166,128 160,138 C156,128 152,120 148,114 C156,113 164,110 170,104 Z'
-$flower = 'M198,136 C198,160 208,176 222,176 C236,176 246,160 246,136 C238,145 230,141 222,130 C214,141 206,145 198,136 Z'
-function New-Color([string]$hex) { [System.Windows.Media.ColorConverter]::ConvertFromString($hex) }
-function New-Brush([string]$hex) { New-Object System.Windows.Media.SolidColorBrush (New-Color $hex) }
+function C([string]$h) { [System.Windows.Media.ColorConverter]::ConvertFromString($h) }
+function B([string]$h) { New-Object System.Windows.Media.SolidColorBrush (C $h) }
+function Stop([string]$h, [double]$o) { New-Object System.Windows.Media.GradientStop (C $h), $o }
+function Radial($cx, $cy, $r, [string]$rgb, [int]$alpha) {
+    $g = New-Object System.Windows.Media.RadialGradientBrush
+    $g.Center = New-Object System.Windows.Point $cx, $cy
+    $g.GradientOrigin = $g.Center
+    $g.RadiusX = $r; $g.RadiusY = $r
+    foreach ($st in @(@(0, 1.0), @(0.35, 0.5), @(0.7, 0.15), @(1, 0))) {
+        $g.GradientStops.Add((Stop ('#' + ([int]($alpha * $st[1])).ToString('X2') + $rgb) $st[0]))
+    }
+    $g
+}
 
-function New-LogoPng([int]$size) {
+# La "N" como geometria, centrada por su caja real (no por las metricas de la fuente).
+$face = New-Object System.Windows.Media.FontFamily 'Segoe UI Variable Display'
+$tf = New-Object System.Windows.Media.Typeface $face, ([System.Windows.FontStyles]::Normal), ([System.Windows.FontWeights]::Bold), ([System.Windows.FontStretches]::Normal)
+$ft = New-Object System.Windows.Media.FormattedText 'N', ([Globalization.CultureInfo]::InvariantCulture), ([System.Windows.FlowDirection]::LeftToRight), $tf, 184, ([System.Windows.Media.Brushes]::White), 1.0
+$glyph = $ft.BuildGeometry((New-Object System.Windows.Point 0, 0))
+$b = $glyph.Bounds
+$glyph.Transform = New-Object System.Windows.Media.TranslateTransform ((256 - $b.Width) / 2 - $b.X), ((256 - $b.Height) / 2 - $b.Y)
+
+$textFill = New-Object System.Windows.Media.LinearGradientBrush
+$textFill.StartPoint = '0,0.5'; $textFill.EndPoint = '1,0.5'
+$textFill.GradientStops.Add((Stop '#6EE7B7' 0))
+$textFill.GradientStops.Add((Stop '#FFFFFF' 0.5))
+$textFill.GradientStops.Add((Stop '#F9A8D4' 1))
+
+function New-IconPng([int]$size) {
     $dv = New-Object System.Windows.Media.DrawingVisual
     $dc = $dv.RenderOpen()
     $s = $size / 256.0
     $dc.PushTransform((New-Object System.Windows.Media.ScaleTransform $s, $s))
-
-    $tile = New-Object System.Windows.Media.LinearGradientBrush
-    $tile.StartPoint = '0,0'; $tile.EndPoint = '1,1'
-    $tile.GradientStops.Add((New-Object System.Windows.Media.GradientStop (New-Color '#2EE6A6'), 0))
-    $tile.GradientStops.Add((New-Object System.Windows.Media.GradientStop (New-Color '#0B9E78'), 0.55))
-    $tile.GradientStops.Add((New-Object System.Windows.Media.GradientStop (New-Color '#0C5E6E'), 1))
-    $dc.DrawRoundedRectangle($tile, $null, (New-Object System.Windows.Rect 8, 8, 240, 240), 56, 56)
-
-    $white = [System.Windows.Media.Brushes]::White
-    $pink = New-Brush '#F9A8D4'
-    if ($size -ge 32) { $dc.DrawGeometry($pink, $null, [System.Windows.Media.Geometry]::Parse($flower)) }
-    $dc.DrawGeometry((New-Brush '#D9FFFFFF'), $null, [System.Windows.Media.Geometry]::Parse($wing))
-    foreach ($g in $tail, $body, $head, $beak) { $dc.DrawGeometry($white, $null, [System.Windows.Media.Geometry]::Parse($g)) }
-    if ($size -ge 32) { $dc.DrawGeometry((New-Brush '#F472B6'), $null, [System.Windows.Media.Geometry]::Parse($band)) }
-    $dc.DrawEllipse((New-Brush '#0B4F45'), $null, (New-Object System.Windows.Point 157, 92), 4, 4)
+    $tile = New-Object System.Windows.Rect 8, 8, 240, 240
+    $dc.PushClip((New-Object System.Windows.Media.RectangleGeometry $tile, 56, 56))
+    $dc.DrawRectangle((B '#0C1311'), $null, $tile)
+    $dc.DrawRectangle((Radial 0.1 0.05 0.85 '10B981' 0x70), $null, $tile)
+    $dc.DrawRectangle((Radial 0.95 1.0 0.8 'F472B6' 0x55), $null, $tile)
+    $dc.Pop()
+    # Borde fino para que la baldosa se distinga sobre barras de tareas oscuras
+    $dc.DrawRoundedRectangle($null, (New-Object System.Windows.Media.Pen (B '#3334D399'), 4), (New-Object System.Windows.Rect 10, 10, 236, 236), 54, 54)
+    $dc.DrawGeometry($textFill, $null, $glyph)
     $dc.Pop(); $dc.Close()
     $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap $size, $size, 96, 96, ([System.Windows.Media.PixelFormats]::Pbgra32)
     $rtb.Render($dv)
@@ -48,10 +58,16 @@ function New-LogoPng([int]$size) {
     return , $ms.ToArray()
 }
 
+if ($Preview) {
+    # Vista previa: el icono a 256 px y a tamaños pequeños, uno al lado del otro
+    [System.IO.File]::WriteAllBytes($Preview, (New-IconPng 256))
+    foreach ($sz in 48, 32, 16) { [System.IO.File]::WriteAllBytes(($Preview -replace '\.png$', "-$sz.png"), (New-IconPng $sz)) }
+    return
+}
+
 $sizes = 256, 64, 48, 32, 24, 16
 $pngs = @()
-foreach ($sz in $sizes) { $pngs += , (New-LogoPng $sz) }
-[System.IO.File]::WriteAllBytes((Join-Path $assets 'logo-64.png'), $pngs[1])
+foreach ($sz in $sizes) { $pngs += , (New-IconPng $sz) }
 
 # ICO con entradas PNG
 $out = New-Object System.IO.MemoryStream
@@ -68,4 +84,4 @@ for ($i = 0; $i -lt $sizes.Count; $i++) {
 foreach ($p in $pngs) { $w.Write($p) }
 $w.Flush()
 [System.IO.File]::WriteAllBytes((Join-Path $assets 'nectarinia.ico'), $out.ToArray())
-Write-Host "Logo generado en $assets"
+Write-Host "Icono generado en $assets"

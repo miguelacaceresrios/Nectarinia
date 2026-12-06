@@ -1,0 +1,52 @@
+# Publica un release al subir una etiqueta de versión (por ejemplo: git tag v1.0.1 && git push origin v1.0.1).
+# Compila con build.ps1, empaqueta dist\ en un .zip y usa la sección de CHANGELOG.md como notas.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Compilar
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          ./build.ps1 -Version $version
+
+      - name: Empaquetar
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          $zip = "Nectarinia-$version-win-x64.zip"
+          Compress-Archive -Path dist/* -DestinationPath $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          Set-Content "$zip.sha256" "$hash  $zip" -Encoding ascii
+
+          # Notas del release: la sección de esta versión en CHANGELOG.md
+          $text = Get-Content CHANGELOG.md -Raw
+          $m = [regex]::Match($text, "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)")
+          $notes = if ($m.Success) { $m.Groups[1].Value.Trim() } else { "Nectarinia $version" }
+          $notes += "`n`n**Descarga:** ``$zip``. Descomprímelo en una carpeta y abre ``Nectarinia.exe``. Necesita el [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0)."
+          Set-Content notes.md $notes -Encoding utf8
+
+          "ZIP=$zip" >> $env:GITHUB_ENV
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Nectarinia ${{ github.ref_name }}
+          body_path: notes.md
+          files: |
+            ${{ env.ZIP }}
+            ${{ env.ZIP }}.sha256

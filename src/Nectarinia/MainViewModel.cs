@@ -377,8 +377,34 @@ public sealed class MainViewModel : ObservableObject
 
     // --- Ajustes -------------------------------------------------------------------------------
 
-    public string Version =>
-        "Nectarinia " + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "");
+    public string Version => $"Nectarinia {UpdateService.Current}";
+
+    // --- Actualizaciones -----------------------------------------------------------------------
+
+    private UpdateService.Release? _update;
+    public bool HasUpdate => _update is not null;
+    public string UpdateText => _update is null ? "" : $"Versión {_update.Version} disponible";
+
+    /// <summary>Al arrancar se comprueba en silencio; desde ajustes se avisa también si no hay nada nuevo.</summary>
+    public async Task CheckForUpdatesAsync(bool manual)
+    {
+        if (manual) Status = "Buscando actualizaciones…";
+        try
+        {
+            _update = await UpdateService.CheckAsync();
+            Raise(nameof(HasUpdate));
+            Raise(nameof(UpdateText));
+            if (_update is not null) Status = $"Hay una versión nueva: {_update.Version}.";
+            else if (manual) Status = $"Tienes la última versión ({UpdateService.Current}).";
+        }
+        catch (Exception e)
+        {
+            if (manual) Status = "No se pudo comprobar: " + e.Message;
+        }
+    }
+
+    public void OpenUpdate() => UpdateService.OpenInBrowser(_update?.Url ?? UpdateService.ReleasesUrl);
+    public void OpenRepository() => UpdateService.OpenInBrowser(UpdateService.RepoUrl);
 
     public void OpenDataFolder()
     {

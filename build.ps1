@@ -1,7 +1,11 @@
 # Genera la version final en .\dist
 #   - Nectarinia.exe        interfaz (requiere el runtime de .NET 9)
 #   - Nectarinia.Worker.exe idle/logros, nativo (Native AOT), sin dependencias
+# -Version (opcional) fija la version de los ejecutables; la usa el flujo de releases.
+param([string]$Version)
 $ErrorActionPreference = 'Stop'
+$extra = @()
+if ($Version) { $extra += "-p:Version=$Version" }
 $root = $PSScriptRoot
 $dist = Join-Path $root 'dist'
 
@@ -15,11 +19,11 @@ if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
 $vsInstaller = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
 if ((Test-Path $vsInstaller) -and ($env:PATH -notlike "*$vsInstaller*")) { $env:PATH = "$vsInstaller;$env:PATH" }
 
-dotnet publish "$root\src\Nectarinia\Nectarinia.csproj" -c Release -o $dist
+dotnet publish "$root\src\Nectarinia\Nectarinia.csproj" -c Release -o $dist @extra
 if ($LASTEXITCODE -ne 0) { throw 'Fallo la publicacion de la interfaz.' }
 
 # El worker AOT sobrescribe la version JIT que copio la interfaz.
-dotnet publish "$root\src\Nectarinia.Worker\Nectarinia.Worker.csproj" -c Release -o $dist -p:SelfContained=true
+dotnet publish "$root\src\Nectarinia.Worker\Nectarinia.Worker.csproj" -c Release -o $dist -p:SelfContained=true @extra
 if ($LASTEXITCODE -ne 0) { throw 'Fallo la publicacion del worker (AOT).' }
 
 # Restos de la version JIT del worker que ya no hacen falta.
