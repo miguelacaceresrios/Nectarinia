@@ -1,5 +1,5 @@
 # Genera el logo de Nectarinia: silueta de suimanga (Nectarinia famosa) sobre verde malaquita,
-# con la banda rosa del pecho.
+# en vuelo libando una protea rosa.
 # Salida: src\Nectarinia\Assets\nectarinia.ico (16-256 px), src\Nectarinia\Assets\logo-64.png y docs\logo.png
 Add-Type -AssemblyName PresentationCore, WindowsBase
 $ErrorActionPreference = 'Stop'
@@ -8,13 +8,14 @@ $assets = Join-Path $root 'src\Nectarinia\Assets'
 $docs = Join-Path $root 'docs'
 New-Item -ItemType Directory -Force $assets, $docs | Out-Null
 
-# Geometria en una cuadricula de 256x256: suimanga posado, pico curvo y banda rosa en el pecho
-$head = 'M156,64 A28,28 0 1 1 155.9,64 Z'
-$beak = 'M178,88 C200,94 218,112 228,142 C214,120 198,108 180,104 Z'
-$body = 'M134,82 C108,98 92,132 98,164 C102,182 120,188 136,180 C166,164 184,132 182,100 Z'
-$tail = 'M114,170 C96,192 74,210 46,222 C66,202 82,182 98,156 Z'
-$wing = 'M148,110 C126,118 108,144 106,174 C130,164 150,140 148,110 Z'
-$band = 'M182,104 C182,116 178,128 172,138 C168,128 164,118 160,112 C168,112 176,108 182,104 Z'
+# Geometria en una cuadricula de 256x256: suimanga en vuelo libando una protea
+$head   = 'M150,74 A22,22 0 1 1 149.9,74 Z'
+$beak   = 'M168,92 C190,98 210,112 224,136 C208,120 190,110 168,106 Z'
+$body   = 'M132,90 C108,104 96,132 102,158 C108,176 128,178 144,164 C162,148 172,122 170,104 Z'
+$wing   = 'M140,112 C118,88 92,64 52,48 C70,76 90,106 116,136 Z'
+$tail   = 'M112,160 C100,184 84,202 58,218 C74,196 88,176 98,152 Z'
+$band   = 'M170,104 C170,116 166,128 160,138 C156,128 152,120 148,114 C156,113 164,110 170,104 Z'
+$flower = 'M198,136 C198,160 208,176 222,176 C236,176 246,160 246,136 C238,145 230,141 222,130 C214,141 206,145 198,136 Z'
 function New-Color([string]$hex) { [System.Windows.Media.ColorConverter]::ConvertFromString($hex) }
 function New-Brush([string]$hex) { New-Object System.Windows.Media.SolidColorBrush (New-Color $hex) }
 
@@ -32,10 +33,12 @@ function New-LogoPng([int]$size) {
     $dc.DrawRoundedRectangle($tile, $null, (New-Object System.Windows.Rect 8, 8, 240, 240), 56, 56)
 
     $white = [System.Windows.Media.Brushes]::White
+    $pink = New-Brush '#F9A8D4'
+    if ($size -ge 32) { $dc.DrawGeometry($pink, $null, [System.Windows.Media.Geometry]::Parse($flower)) }
+    $dc.DrawGeometry((New-Brush '#D9FFFFFF'), $null, [System.Windows.Media.Geometry]::Parse($wing))
     foreach ($g in $tail, $body, $head, $beak) { $dc.DrawGeometry($white, $null, [System.Windows.Media.Geometry]::Parse($g)) }
-    $dc.DrawGeometry((New-Brush '#3D0B6E5E'), $null, [System.Windows.Media.Geometry]::Parse($wing))
     if ($size -ge 32) { $dc.DrawGeometry((New-Brush '#F472B6'), $null, [System.Windows.Media.Geometry]::Parse($band)) }
-    $dc.DrawEllipse((New-Brush '#0B4F45'), $null, (New-Object System.Windows.Point 164, 86), 4.5, 4.5)
+    $dc.DrawEllipse((New-Brush '#0B4F45'), $null, (New-Object System.Windows.Point 157, 92), 4, 4)
     $dc.Pop(); $dc.Close()
     $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap $size, $size, 96, 96, ([System.Windows.Media.PixelFormats]::Pbgra32)
     $rtb.Render($dv)

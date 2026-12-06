@@ -105,6 +105,13 @@
     </Style>
     <Style Selector="Border.card.idling">
       <Setter Property="BorderBrush" Value="{StaticResource PinkStroke}" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+          <GradientStop Offset="0" Color="#1CF9A8D4" />
+          <GradientStop Offset="0.5" Color="#06F9A8D4" />
+          <GradientStop Offset="1" Color="#00F9A8D4" />
+        </LinearGradientBrush>
+      </Setter>
     </Style>
     <Style Selector="Border.card.changed">
       <Setter Property="BorderBrush" Value="{StaticResource PinkStroke}" />

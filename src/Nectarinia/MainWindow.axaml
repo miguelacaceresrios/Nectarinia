@@ -107,7 +107,7 @@
       <!-- Brillo cálido de fondo -->
       <Border IsHitTestVisible="False">
         <Border.Background>
-          <RadialGradientBrush Center="0%,0%" GradientOrigin="0%,0%" Radius="0.9">
+          <RadialGradientBrush Center="0%,0%" GradientOrigin="0%,0%" RadiusX="90%" RadiusY="90%">
             <GradientStop Offset="0" Color="#1F34D399" />
             <GradientStop Offset="1" Color="#0034D399" />
           </RadialGradientBrush>
@@ -115,7 +115,7 @@
       </Border>
       <Border IsHitTestVisible="False">
         <Border.Background>
-          <RadialGradientBrush Center="100%,0%" GradientOrigin="100%,0%" Radius="0.75">
+          <RadialGradientBrush Center="100%,0%" GradientOrigin="100%,0%" RadiusX="75%" RadiusY="75%">
             <GradientStop Offset="0" Color="#12F9A8D4" />
             <GradientStop Offset="1" Color="#00F9A8D4" />
           </RadialGradientBrush>
@@ -160,13 +160,22 @@
             </WrapPanel>
           </StackPanel>
 
-          <Button Grid.Column="1" Classes="ghost" VerticalAlignment="Top" Margin="12,2,0,0" Click="OnOpenSettings"
-                  ToolTip.Tip="Añadir juegos, recargar, datos…" AutomationProperties.Name="Ajustes">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <PathIcon Data="{StaticResource IconSettings}" Width="16" Height="16" />
-              <TextBlock Text="Ajustes" />
-            </StackPanel>
-          </Button>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,4,0,0">
+            <Button Classes="ghost" Click="OnOpenSettings" ToolTip.Tip="Añadir un juego por su AppID"
+                    AutomationProperties.Name="Añadir juego">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{StaticResource IconPlus}" Width="13" Height="13" />
+                <TextBlock Text="Añadir juego" />
+              </StackPanel>
+            </Button>
+            <Button Classes="icon" Click="OnReload" IsEnabled="{Binding IsNotLoading}" ToolTip.Tip="Recargar biblioteca (F5)"
+                    AutomationProperties.Name="Recargar">
+              <PathIcon Data="{StaticResource IconRefresh}" />
+            </Button>
+            <Button Classes="icon" Click="OnOpenSettings" ToolTip.Tip="Ajustes (Ctrl+,)" AutomationProperties.Name="Ajustes">
+              <PathIcon Data="{StaticResource IconSettings}" />
+            </Button>
+          </StackPanel>
         </Grid>
 
         <!-- Búsqueda y filtro -->
@@ -214,9 +223,7 @@
                             <TextBlock Text="{Binding StatusText}" />
                           </StackPanel>
                         </Border>
-                        <Border Classes="chip">
-                          <TextBlock Text="{Binding AppIdText}" />
-                        </Border>
+                        <TextBlock Classes="faint" FontSize="12" Text="{Binding AppIdText}" VerticalAlignment="Center" />
                       </StackPanel>
                     </StackPanel>
 
@@ -242,7 +249,7 @@
           </ListBox>
 
           <StackPanel IsVisible="{Binding HasNoResults}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
-            <PathIcon Data="{StaticResource IconGamepad}" Width="40" Height="40" Foreground="{StaticResource TextFaint}" />
+            <Image Source="/Assets/logo-64.png" Width="56" Height="56" Opacity="0.6" />
             <TextBlock Text="{Binding EmptyText}" Classes="muted" TextAlignment="Center" />
           </StackPanel>
 
