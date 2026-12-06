@@ -46,15 +46,17 @@ $dc.DrawRoundedRectangle($null, $pen, (New-Object System.Windows.Rect 0.5, 0.5, 
 $dc.Pop(); $dc.Pop(); $dc.Close()
 $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap ([int]($W*$scale)), ([int]($H*$scale)), 96, 96, ([System.Windows.Media.PixelFormats]::Pbgra32)
 $rtb.Render($dv)
-# Grano muy sutil: evita bandas en los degradados oscuros
+# Tramado ordenado (Bayer 4x4) de 1 nivel: evita bandas en los degradados oscuros
+# y, al ser un patron regular, el PNG se comprime mucho mejor que con ruido aleatorio.
 Add-Type -TypeDefinition @'
-public static class Grain {
-  public static void Apply(byte[] px, int seed) {
-    var r = new System.Random(seed);
+public static class Dither {
+  public static void Apply(byte[] px, int width) {
+    int[] m = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
     for (int i = 0; i < px.Length; i += 4) {
       if (px[i + 3] == 0) continue;
-      int n = r.Next(-3, 4);
-      for (int c = 0; c < 3; c++) { int v = px[i + c] + n; px[i + c] = (byte)(v < 0 ? 0 : v > px[i + 3] ? px[i + 3] : v); }
+      int p = i / 4, x = p % width, y = p / width;
+      int n = m[(y & 3) * 4 + (x & 3)] < 8 ? 0 : 1;
+      for (int c = 0; c < 3; c++) { int v = px[i + c] + n; px[i + c] = (byte)(v > px[i + 3] ? px[i + 3] : v); }
     }
   }
 }
@@ -62,7 +64,7 @@ public static class Grain {
 $stride = $rtb.PixelWidth * 4
 $px = New-Object byte[] ($stride * $rtb.PixelHeight)
 $rtb.CopyPixels($px, $stride, 0)
-[Grain]::Apply($px, 7)
+[Dither]::Apply($px, $rtb.PixelWidth)
 $wb = [System.Windows.Media.Imaging.BitmapSource]::Create($rtb.PixelWidth, $rtb.PixelHeight, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32, $null, $px, $stride)
 $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder
 $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($wb))
