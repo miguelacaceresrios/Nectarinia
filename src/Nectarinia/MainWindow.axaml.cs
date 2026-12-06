@@ -21,6 +21,29 @@ public partial class MainWindow : Window
 
     private async void OnReload(object? sender, RoutedEventArgs e) => await Vm.LoadAsync();
 
+    protected override async void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled) return;
+        var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        switch (e.Key)
+        {
+            case Key.F when ctrl:
+                SettingsView.IsPaneOpen = false;
+                SearchBox.Focus(); SearchBox.SelectAll();
+                break;
+            case Key.OemComma when ctrl:
+                SettingsView.IsPaneOpen = !SettingsView.IsPaneOpen;
+                if (SettingsView.IsPaneOpen) AppIdBox.Focus();
+                break;
+            case Key.F5: await Vm.LoadAsync(); break;
+            case Key.Escape when SettingsView.IsPaneOpen: SettingsView.IsPaneOpen = false; break;
+            case Key.Escape when SearchBox.IsFocused && !string.IsNullOrEmpty(Vm.Filter): Vm.Filter = ""; break;
+            default: return;
+        }
+        e.Handled = true;
+    }
+
     private async void OnAddAppId(object? sender, RoutedEventArgs e)
     {
         if (!await Vm.AddAppIdAsync(AppIdBox.Text ?? "")) return;

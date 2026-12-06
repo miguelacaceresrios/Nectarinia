@@ -54,6 +54,17 @@ Para compilar necesitas:
 
 El idle se detiene al pulsar **Parar** o **Parar todo**, y también al cerrar Steam.
 
+### Atajos de teclado
+
+| Atajo | Biblioteca | Logros |
+| --- | --- | --- |
+| `Ctrl+F` | Buscar | Buscar |
+| `F5` | Recargar | Recargar |
+| `Esc` | Cerrar ajustes o limpiar búsqueda | Limpiar búsqueda o cerrar |
+| `Ctrl+,` | Abrir o cerrar ajustes | |
+| `Ctrl+S` | | Guardar |
+| `Ctrl+Z` | | Deshacer cambios |
+
 ## Cómo funciona
 
 | Proyecto | Función |

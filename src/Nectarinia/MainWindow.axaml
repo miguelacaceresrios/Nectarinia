@@ -171,7 +171,7 @@
 
         <!-- Búsqueda y filtro -->
         <Grid Grid.Row="2" Margin="28,4,28,14" ColumnDefinitions="*,Auto">
-          <TextBox Text="{Binding Filter}" Watermark="Buscar por nombre o AppID…" Classes="clearButton">
+          <TextBox x:Name="SearchBox" Text="{Binding Filter}" Watermark="Buscar por nombre o AppID… (Ctrl+F)" Classes="clearButton">
             <TextBox.InnerLeftContent>
               <PathIcon Data="{StaticResource IconSearch}" />
             </TextBox.InnerLeftContent>

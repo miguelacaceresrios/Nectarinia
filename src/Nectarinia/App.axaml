@@ -84,6 +84,21 @@
         </Transitions>
       </Setter>
     </Style>
+    <!-- Entrada suave de las tarjetas -->
+    <Style Selector="ListBox.cards Border.card">
+      <Style.Animations>
+        <Animation Duration="0:0:0.28" Easing="CubicEaseOut" FillMode="Forward">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="TranslateTransform.Y" Value="10" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="TranslateTransform.Y" Value="0" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
     <Style Selector="Border.card:pointerover">
       <Setter Property="Background" Value="{StaticResource SurfaceHover}" />
       <Setter Property="BorderBrush" Value="{StaticResource StrokeHover}" />
@@ -170,6 +185,11 @@
     <!-- Barra de progreso de la cabecera de logros -->
     <Style Selector="ProgressBar.hero">
       <Setter Property="Background" Value="#26FFFFFF" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Value" Duration="0:0:0.7" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
       <Setter Property="Foreground">
         <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
           <GradientStop Offset="0" Color="#34D399" />

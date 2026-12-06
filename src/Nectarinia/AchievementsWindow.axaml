@@ -56,7 +56,7 @@
 
     <!-- Herramientas -->
     <Grid Grid.Row="1" Margin="28,4,28,14" ColumnDefinitions="*,Auto,Auto">
-      <TextBox Text="{Binding Filter}" Watermark="Buscar logro…" Classes="clearButton">
+      <TextBox x:Name="SearchBox" Text="{Binding Filter}" Watermark="Buscar logro… (Ctrl+F)" Classes="clearButton">
         <TextBox.InnerLeftContent>
           <PathIcon Data="{StaticResource IconSearch}" />
         </TextBox.InnerLeftContent>
