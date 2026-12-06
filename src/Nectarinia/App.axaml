@@ -449,6 +449,15 @@
       <Setter Property="Foreground" Value="{StaticResource TextFaint}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+    <Style Selector="Button.nav.danger, Button.nav.danger PathIcon">
+      <Setter Property="Foreground" Value="{StaticResource Danger}" />
+    </Style>
+    <Style Selector="Button.nav:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.nav:disabled">
+      <Setter Property="Opacity" Value="0.45" />
+    </Style>
     <Style Selector="TextBlock.navHeader">
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
@@ -610,7 +619,7 @@
 
     <!-- Panel de ajustes -->
     <Style Selector="SplitView">
-      <Setter Property="PaneBackground" Value="{StaticResource Surface}" />
+      <Setter Property="PaneBackground" Value="#0C1311" />
     </Style>
     <Style Selector="Border.section">
       <Setter Property="Background" Value="{StaticResource Bg}" />

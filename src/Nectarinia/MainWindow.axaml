@@ -9,95 +9,88 @@
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaTitleBarHeightHint="44">
 
-  <SplitView x:Name="SettingsView" PanePlacement="Right" DisplayMode="Overlay" OpenPaneLength="380">
+  <SplitView x:Name="SettingsView" PanePlacement="Right" DisplayMode="Overlay" OpenPaneLength="340">
 
     <!-- ===================== Panel de ajustes ===================== -->
     <SplitView.Pane>
-      <Border BorderBrush="{StaticResource Stroke}" BorderThickness="1,0,0,0">
+      <Border Classes="sidebar" BorderThickness="1,0,0,0">
         <Grid RowDefinitions="Auto,*,Auto" Margin="0,44,0,0">
-          <Grid Margin="24,4,16,16" ColumnDefinitions="*,Auto">
+          <!-- Cabecera -->
+          <Grid Margin="24,0,16,18" ColumnDefinitions="*,Auto">
             <StackPanel Spacing="2">
-              <TextBlock Text="Ajustes" FontSize="22" FontWeight="Bold" />
-              <TextBlock Classes="hint" Text="Biblioteca, idle y datos locales." />
+              <TextBlock Classes="h1" Text="Ajustes" FontSize="24" />
+              <TextBlock Classes="hint" Text="Esc para cerrar" />
             </StackPanel>
-            <Button Grid.Column="1" Classes="icon ghost" Click="OnCloseSettings" VerticalAlignment="Top"
-                    ToolTip.Tip="Cerrar" AutomationProperties.Name="Cerrar ajustes">
+            <Button Grid.Column="1" Classes="icon" Click="OnCloseSettings" VerticalAlignment="Top"
+                    ToolTip.Tip="Cerrar (Esc)" AutomationProperties.Name="Cerrar ajustes">
               <PathIcon Data="{StaticResource IconClose}" />
             </Button>
           </Grid>
 
-          <ScrollViewer Grid.Row="1">
-            <StackPanel Margin="24,0,24,16" Spacing="12">
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden">
+            <StackPanel Margin="12,0,12,16" Spacing="1">
 
-              <Border Classes="section">
+              <!-- Añadir -->
+              <TextBlock Classes="navHeader" Text="AÑADIR UN JUEGO" />
+              <Border Classes="section" Padding="12" Margin="0,0,0,18">
                 <StackPanel Spacing="10">
-                  <TextBlock Classes="sectionTitle" Text="Añadir un juego" />
-                  <TextBlock Classes="hint"
-                             Text="¿Falta alguno? Escribe su AppID: es el número de la URL de su página en la tienda de Steam." />
                   <Grid ColumnDefinitions="*,Auto">
-                    <TextBox x:Name="AppIdBox" Watermark="Ej. 105600" KeyDown="OnAppIdKeyDown" />
-                    <Button Grid.Column="1" Classes="play action" MinWidth="0" Margin="8,0,0,0" Click="OnAddAppId"
-                            AutomationProperties.Name="Añadir juego">
-                      <StackPanel Orientation="Horizontal" Spacing="6">
-                        <PathIcon Data="{StaticResource IconPlus}" />
-                        <TextBlock Text="Añadir" />
-                      </StackPanel>
+                    <TextBox x:Name="AppIdBox" Watermark="AppID, p. ej. 105600" KeyDown="OnAppIdKeyDown" />
+                    <Button Grid.Column="1" Classes="play" Margin="8,0,0,0" Click="OnAddAppId" Padding="0"
+                            Width="40" MinHeight="0" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            ToolTip.Tip="Añadir (Enter)" AutomationProperties.Name="Añadir juego">
+                      <PathIcon Data="{StaticResource IconPlus}" Width="13" Height="13" />
                     </Button>
                   </Grid>
+                  <TextBlock Classes="hint" Text="Es el número de la URL de su página en la tienda de Steam." />
                 </StackPanel>
               </Border>
 
-              <Border Classes="section">
-                <StackPanel Spacing="10">
-                  <TextBlock Classes="sectionTitle" Text="Biblioteca" />
-                  <TextBlock Classes="hint"
-                             Text="Se carga al abrir la app. Recarga si acabas de comprar o instalar algo." />
-                  <Button Classes="row" Click="OnReload" IsEnabled="{Binding IsNotLoading}">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                      <PathIcon Data="{StaticResource IconRefresh}" />
-                      <TextBlock Text="Recargar biblioteca" />
-                    </StackPanel>
-                  </Button>
-                </StackPanel>
-              </Border>
+              <!-- Biblioteca -->
+              <TextBlock Classes="navHeader" Text="BIBLIOTECA" />
+              <Button Classes="nav" Click="OnReload" IsEnabled="{Binding IsNotLoading}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <PathIcon Data="{StaticResource IconRefresh}" />
+                  <TextBlock Grid.Column="1" Text="Recargar biblioteca" Margin="12,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Classes="count" Text="F5" />
+                </Grid>
+              </Button>
 
-              <Border Classes="section">
-                <StackPanel Spacing="10">
-                  <TextBlock Classes="sectionTitle" Text="Idle" />
-                  <TextBlock Classes="hint"
-                             Text="Steam suma horas en 32 juegos a la vez como máximo. El idle sigue aunque cierres Nectarinia y se detiene solo si cierras Steam." />
-                  <Button Classes="row stop" Click="OnStopAll" IsEnabled="{Binding HasIdling}">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                      <PathIcon Data="{StaticResource IconStop}" Width="12" Height="12" />
-                      <TextBlock Text="Parar todo el idle" />
-                    </StackPanel>
-                  </Button>
-                </StackPanel>
-              </Border>
+              <!-- Idle -->
+              <TextBlock Classes="navHeader" Text="IDLE" Margin="12,18,0,6" />
+              <Button Classes="nav danger" Click="OnStopAll" IsEnabled="{Binding HasIdling}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <PathIcon Data="{StaticResource IconStop}" Width="12" Height="12" />
+                  <TextBlock Grid.Column="1" Text="Parar todo el idle" Margin="12,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Classes="count" Text="{Binding IdleCountText}" />
+                </Grid>
+              </Button>
+              <TextBlock Classes="hint" Margin="12,6,12,0"
+                         Text="Steam cuenta horas en 32 juegos a la vez como máximo. El idle sigue aunque cierres Nectarinia y se para si cierras Steam." />
 
-              <Border Classes="section">
-                <StackPanel Spacing="10">
-                  <TextBlock Classes="sectionTitle" Text="Datos" />
-                  <TextBlock Classes="hint"
-                             Text="Todo se guarda en tu PC: juegos añadidos, estado del idle e imágenes descargadas." />
-                  <Button Classes="row" Click="OnOpenDataFolder">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                      <PathIcon Data="{StaticResource IconFolder}" />
-                      <TextBlock Text="Abrir carpeta de datos" />
-                    </StackPanel>
-                  </Button>
-                  <Button Classes="row" Click="OnClearCache">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                      <PathIcon Data="{StaticResource IconTrash}" />
-                      <TextBlock Text="Borrar caché de imágenes" />
-                    </StackPanel>
-                  </Button>
+              <!-- Datos -->
+              <TextBlock Classes="navHeader" Text="DATOS LOCALES" Margin="12,18,0,6" />
+              <Button Classes="nav" Click="OnOpenDataFolder">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <PathIcon Data="{StaticResource IconFolder}" />
+                  <TextBlock Text="Abrir carpeta de datos" VerticalAlignment="Center" />
                 </StackPanel>
-              </Border>
+              </Button>
+              <Button Classes="nav" Click="OnClearCache">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <PathIcon Data="{StaticResource IconTrash}" />
+                  <TextBlock Text="Borrar caché de imágenes" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <TextBlock Classes="hint" Margin="12,6,12,0"
+                         Text="Todo se guarda solo en tu PC. Nectarinia no envía nada a ningún servidor." />
             </StackPanel>
           </ScrollViewer>
 
-          <TextBlock Grid.Row="2" Classes="faint" FontSize="12" Margin="24,8,24,18" Text="{Binding Version}" />
+          <!-- Pie -->
+          <Border Grid.Row="2" BorderBrush="{StaticResource Stroke}" BorderThickness="0,1,0,0" Padding="24,12,24,16">
+            <TextBlock Classes="faint" FontSize="12" Text="{Binding Version}" />
+          </Border>
         </Grid>
       </Border>
     </SplitView.Pane>
