@@ -9,6 +9,24 @@ public sealed class GameItem(uint appId, string name) : ObservableObject
     public string Name { get; } = name;
     public string AppIdText => $"AppID {AppId}";
 
+    // --- Estadísticas de Steam (horas jugadas y última partida) --------------------------------
+    private PlayStat _stats;
+    public PlayStat Stats
+    {
+        get => _stats;
+        set { if (Set(ref _stats, value)) Raise(nameof(PlaytimeText)); }
+    }
+    public int PlaytimeMinutes => _stats.Minutes;
+    public long LastPlayed => _stats.LastPlayed;
+
+    public string PlaytimeText => _stats.Minutes switch
+    {
+        0 => "Sin jugar",
+        < 60 => $"{_stats.Minutes} min jugados",
+        < 600 => $"{_stats.Minutes / 60.0:0.#} h jugadas",
+        _ => $"{_stats.Minutes / 60:N0} h jugadas",
+    };
+
     private bool _isChecked;
     public bool IsChecked { get => _isChecked; set => Set(ref _isChecked, value); }
 

@@ -68,7 +68,7 @@ Para compilar necesitas:
 ## Uso
 
 1. Abre Steam e inicia sesión.
-2. Abre Nectarinia. Tus juegos aparecen solos.
+2. Abre Nectarinia. Tus juegos aparecen solos: primero los que jugaste en las últimas 2 semanas y después los más jugados.
 3. Pulsa **Farmear** en un juego. También puedes marcar varios y farmearlos juntos.
 4. Pulsa el trofeo de un juego para ver y editar sus logros.
 

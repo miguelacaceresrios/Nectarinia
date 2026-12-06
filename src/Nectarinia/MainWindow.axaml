@@ -204,20 +204,27 @@
 
         <Grid RowDefinitions="44,Auto,*">
           <!-- Cabecera: título, búsqueda y recargar -->
-          <Grid Grid.Row="1" Margin="32,0,32,18" ColumnDefinitions="*,Auto,Auto">
+          <Grid Grid.Row="1" Margin="32,0,32,18" ColumnDefinitions="*,Auto,Auto,Auto">
             <StackPanel VerticalAlignment="Bottom" Spacing="2">
               <TextBlock Classes="h1" Text="{Binding ViewTitle}" />
               <TextBlock Classes="muted" FontSize="13">
                 <Run Text="{Binding Visible.Count}" /><Run Text=" juegos" />
               </TextBlock>
             </StackPanel>
-            <TextBox Grid.Column="1" x:Name="SearchBox" Text="{Binding Filter}" Width="300" VerticalAlignment="Bottom"
-                     Watermark="Buscar por nombre o AppID… (Ctrl+F)" Classes="clearButton">
+            <ComboBox Grid.Column="1" SelectedIndex="{Binding Sort}" Width="210" Margin="0,0,8,0" VerticalAlignment="Bottom"
+                      ToolTip.Tip="Ordenar la biblioteca">
+              <ComboBoxItem Content="Recientes y más jugados" />
+              <ComboBoxItem Content="Más jugados" />
+              <ComboBoxItem Content="Jugados recientemente" />
+              <ComboBoxItem Content="Nombre (A-Z)" />
+            </ComboBox>
+            <TextBox Grid.Column="2" x:Name="SearchBox" Text="{Binding Filter}" Width="280" VerticalAlignment="Bottom"
+                     Watermark="Buscar juego o AppID (Ctrl+F)" Classes="clearButton">
               <TextBox.InnerLeftContent>
                 <PathIcon Data="{StaticResource IconSearch}" />
               </TextBox.InnerLeftContent>
             </TextBox>
-            <Button Grid.Column="2" Classes="icon" Margin="8,0,0,0" VerticalAlignment="Bottom" Click="OnReload"
+            <Button Grid.Column="3" Classes="icon" Margin="8,0,0,0" VerticalAlignment="Bottom" Click="OnReload"
                     IsEnabled="{Binding IsNotLoading}" ToolTip.Tip="Recargar biblioteca (F5)" AutomationProperties.Name="Recargar">
               <PathIcon Data="{StaticResource IconRefresh}" />
             </Button>
@@ -286,7 +293,7 @@
                             <StackPanel Spacing="1" Margin="2,0">
                               <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
                                          TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
-                              <TextBlock Classes="faint" FontSize="11" Text="{Binding AppIdText}" />
+                              <TextBlock Classes="faint" FontSize="11" Text="{Binding PlaytimeText}" ToolTip.Tip="{Binding AppIdText}" />
                             </StackPanel>
                           </StackPanel>
                         </Border>

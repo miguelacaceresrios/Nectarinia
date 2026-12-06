@@ -111,6 +111,38 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
+    // 0 = recientes y más jugados (por defecto), 1 = más jugados, 2 = jugados recientemente, 3 = nombre
+    private int _sort;
+    public int Sort
+    {
+        get => _sort;
+        set { if (Set(ref _sort, value)) ApplyFilter(); }
+    }
+
+    private static readonly TimeSpan RecentWindow = TimeSpan.FromDays(14);
+
+    private IEnumerable<GameItem> Ordered(IEnumerable<GameItem> games)
+    {
+        var byName = StringComparer.CurrentCultureIgnoreCase;
+        switch (_sort)
+        {
+            case 1:
+                return games.OrderByDescending(g => g.PlaytimeMinutes).ThenBy(g => g.Name, byName);
+            case 2:
+                return games.OrderByDescending(g => g.LastPlayed).ThenBy(g => g.Name, byName);
+            case 3:
+                return games.OrderBy(g => g.Name, byName);
+            default:
+                // Primero lo jugado en las últimas 2 semanas (lo más reciente arriba), luego el resto
+                // por horas jugadas, y al final lo que nunca se ha jugado, por nombre.
+                var recent = DateTimeOffset.UtcNow.Add(-RecentWindow).ToUnixTimeSeconds();
+                return games
+                    .OrderBy(g => g.LastPlayed >= recent ? 0 : g.PlaytimeMinutes > 0 ? 1 : 2)
+                    .ThenByDescending(g => g.LastPlayed >= recent ? g.LastPlayed : g.PlaytimeMinutes)
+                    .ThenBy(g => g.Name, byName);
+        }
+    }
+
     public bool IsAllView => !_onlyIdling;
     public bool IsIdleView => _onlyIdling;
     public string ViewTitle => _onlyIdling ? "En idle" : "Biblioteca";
@@ -184,10 +216,15 @@ public sealed class MainViewModel : ObservableObject
         try
         {
             var games = await Task.Run(() => GameCatalog.LoadAsync(msg => Dispatcher.UIThread.Post(() => Status = msg)));
+            var stats = await Task.Run(PlayStats.Load);
             var previous = _all.ToDictionary(g => g.AppId);
             _all.Clear();
             foreach (var g in games)
-                _all.Add(previous.TryGetValue(g.AppId, out var old) ? old : Track(new GameItem(g.AppId, g.Name)));
+            {
+                var item = previous.TryGetValue(g.AppId, out var old) ? old : Track(new GameItem(g.AppId, g.Name));
+                item.Stats = stats.GetValueOrDefault(g.AppId);
+                _all.Add(item);
+            }
             SyncIdleState();
             ApplyFilter();
             Status = _idleCount > 0
@@ -256,7 +293,7 @@ public sealed class MainViewModel : ObservableObject
              || g.AppId.ToString(CultureInfo.InvariantCulture).StartsWith(f, StringComparison.Ordinal)));
 
         Visible.Clear();
-        foreach (var g in matches) Visible.Add(g);
+        foreach (var g in Ordered(matches)) Visible.Add(g);
         RebuildRows();
         Raise(nameof(HasNoResults));
         Raise(nameof(EmptyTitle));
