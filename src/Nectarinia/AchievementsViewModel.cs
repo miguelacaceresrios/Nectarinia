@@ -103,6 +103,9 @@ public sealed class AchievementsViewModel(string gameName, uint appId, WorkerPro
             Raise(nameof(HasNoLogo));
         }
     }
+    private Bitmap? _cover;
+    public Bitmap? Cover { get => _cover; private set => Set(ref _cover, value); }
+
     public bool HasLogo => _logo is not null;
     public bool HasNoLogo => _logo is null;
 
@@ -110,8 +113,10 @@ public sealed class AchievementsViewModel(string gameName, uint appId, WorkerPro
     {
         var hero = ImageLoader.GetHeroAsync(appId);
         var logo = ImageLoader.GetLogoAsync(appId);
+        var cover = ImageLoader.GetCoverAsync(appId);
         Hero = await hero ?? await ImageLoader.GetGameHeaderAsync(appId);
         Logo = await logo;
+        Cover = await cover ?? await ImageLoader.GetGameHeaderAsync(appId);
     }
     public ObservableCollection<AchievementItem> Items { get; } = [];
 
@@ -126,8 +131,23 @@ public sealed class AchievementsViewModel(string gameName, uint appId, WorkerPro
     public int View
     {
         get => _view;
-        set { if (Set(ref _view, value)) ApplyFilter(); }
+        set
+        {
+            if (!Set(ref _view, value)) return;
+            Raise(nameof(IsViewAll));
+            Raise(nameof(IsViewLocked));
+            Raise(nameof(IsViewUnlocked));
+            Raise(nameof(ViewTitle));
+            ApplyFilter();
+        }
     }
+
+    public bool IsViewAll => _view == 0;
+    public bool IsViewLocked => _view == 1;
+    public bool IsViewUnlocked => _view == 2;
+    public string ViewTitle => _view switch { 1 => "Bloqueados", 2 => "Desbloqueados", _ => "Todos los logros" };
+    public int VisibleCount => Items.Count;
+    public int LockedCount => TotalCount - UnlockedCount;
 
     private int _sort; // 0 = orden del juego, 1 = recientes, 2 = nombre, 3 = bloqueados primero
     public int Sort
@@ -147,6 +167,7 @@ public sealed class AchievementsViewModel(string gameName, uint appId, WorkerPro
     private void RaiseEmpty()
     {
         Raise(nameof(HasNoResults));
+        Raise(nameof(VisibleCount));
         Raise(nameof(EmptyTitle));
         Raise(nameof(EmptyHint));
     }
@@ -267,6 +288,7 @@ public sealed class AchievementsViewModel(string gameName, uint appId, WorkerPro
             Raise(nameof(TotalCount));
             Raise(nameof(ProgressText));
             Raise(nameof(PercentText));
+            Raise(nameof(LockedCount));
         }
     }
 

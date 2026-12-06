@@ -10,6 +10,10 @@ public partial class AchievementsWindow : Window
 
     private AchievementsViewModel Vm => (AchievementsViewModel)DataContext!;
 
+    private void OnViewAll(object? sender, RoutedEventArgs e) => Vm.View = 0;
+    private void OnViewLocked(object? sender, RoutedEventArgs e) => Vm.View = 1;
+    private void OnViewUnlocked(object? sender, RoutedEventArgs e) => Vm.View = 2;
+
     private void OnAll(object? sender, RoutedEventArgs e) => Vm.SetAll(true);
     private void OnNone(object? sender, RoutedEventArgs e) => Vm.SetAll(false);
     private void OnInvert(object? sender, RoutedEventArgs e) => Vm.Invert();
